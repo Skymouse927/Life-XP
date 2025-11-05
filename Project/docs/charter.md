@@ -1,12 +1,12 @@
 # **Project Charter — Real-World Reward System (“Life XP”)**
 
-## **Stakeholders**
-- Aaron Xu  
-- Abbas Merchant  
-- Abdullah Rajput  
-- Nirvan Rabbani  
-- Sam Mallick  
-- Paul A.S. Ward  
+## **Stakeholders & Roles**
+- Aaron Xu - *Product Owner* 
+- Abbas Merchant - *Developer*
+- Abdullah Rajput - *Project Facilitator*
+- Nirvan Rabbani - *Backend Developer*
+- Sam Mallick - *UI/UX Designer*
+- Paul A.S. Ward -  *Stakeholder/Sponsor*
 
 ---
 
