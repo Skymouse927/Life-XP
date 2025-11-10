@@ -1,0 +1,7 @@
+Flask>=3.0
+Flask-Cors>=4.0
+python-dotenv>=1.0
+# Add a driver later *when we implement DB access*:
+# pymysql>=1.1
+# or mysqlclient
+pytest>=8.0
