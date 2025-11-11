@@ -187,11 +187,11 @@ Each feature is interconnected through a shared XP and streak progression system
 
 | Name | Role | Signature | Date |
 |------|------|------------|------|
-| **Aaron Xu** | Product Owner | ___________________ | __________ |
-| **Abbas Merchant** | Developer | ___________________ | __________ |
-| **Abdullah Rajput** | Project Facilitator | ___________________ | __________ |
-| **Nirvan Rabbani** | Backend Developer | ___________________ | __________ |
-| **Sam Mallick** | UI/UX Designer | ___________________ | __________ |
-| **Paul A.S. Ward** | Stakeholder / Sponsor | ___________________ | __________ |
+| **Aaron Xu** | Product Owner | Aaron Xu | November 11, 2025 |
+| **Abbas Merchant** | Developer | Abbas Merchant | November 11, 2025 |
+| **Abdullah Rajput** | Project Facilitator | Abdullah Rajput | November 11, 2025 |
+| **Nirvan Rabbani** | Backend Developer | Nirvan Rabbani | November 11, 2025 |
+| **Sam Mallick** | UI/UX Designer | Sam Mallick | November 11, 2025 |
+| **Paul A.S. Ward** | Stakeholder / Sponsor | ___________________ | ___________________ |
 
 ---
