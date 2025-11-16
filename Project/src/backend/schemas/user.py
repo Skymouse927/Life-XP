@@ -67,6 +67,25 @@ class UserResponse(BaseModel):
         from_attributes = True
 
 
+# === User Response Schema (with tasks) ===
+class UserResponseWithTasks(BaseModel):
+    """Schema for returning user data with all task states"""
+    user_id: int
+    username: str
+    created_at: datetime
+    total_xp: int
+    total_xp_cat_1: int
+    total_xp_cat_2: int
+    total_xp_cat_3: int
+    total_xp_cat_4: int
+    total_xp_cat_5: int
+    total_xp_cat_6: int
+    tasks: dict  # Dictionary of task_id -> TaskState
+
+    class Config:
+        from_attributes = True
+
+
 # === Leaderboard Entry Schema ===
 class LeaderboardEntry(BaseModel):
     """Schema for leaderboard entries"""

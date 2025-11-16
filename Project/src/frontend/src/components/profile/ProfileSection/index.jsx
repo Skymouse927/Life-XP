@@ -1,9 +1,10 @@
 import React from "react";
 
-export default function ProfileSection({ username }) {
+export default function ProfileSection({ username, user }) {
+  // Use real user data if available, otherwise fallback to mock data
   const userStats = {
-    level: 5,
-    xp: 420,
+    level: user?.level || 5,
+    xp: user?.total_xp || 420,
     xpToNext: 500,
   };
 

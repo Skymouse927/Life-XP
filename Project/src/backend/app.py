@@ -4,8 +4,6 @@ load_dotenv()
 from flask import Flask
 from flask_cors import CORS
 from config import Settings
-from database import initialize_database
-from routes.auth import auth_bp
 
 # Initialize Flask app
 app = Flask(__name__)
@@ -20,7 +18,7 @@ CORS(app, supports_credentials=True, origins=[settings.FRONTEND_URL])
 app.config['SECRET_KEY'] = settings.SECRET_KEY
 
 # Register blueprints
-
+from routes.auth import auth_bp
 app.register_blueprint(auth_bp, url_prefix='/api/auth')
 
 # Health check endpoint
@@ -28,13 +26,19 @@ app.register_blueprint(auth_bp, url_prefix='/api/auth')
 def health():
     return {"status": "ok"}, 200
 
-# Initialize database on startup
+# Initialize database on startup (with error handling)
 print("=" * 50)
 print("Initializing database...")
 print("=" * 50)
 
 with app.app_context():
-    initialize_database()
+    try:
+        from database import initialize_database
+        initialize_database()
+        print("✅ Database initialized successfully!")
+    except Exception as e:
+        print(f"⚠️  Database connection failed: {e}")
+        print("⚠️  Server will run without database (auth disabled)")
 
 if __name__ == "__main__":
     print(f"✅ Server running on http://localhost:5050")

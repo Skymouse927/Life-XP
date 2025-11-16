@@ -1,50 +1,74 @@
 from flask import Blueprint, request, jsonify, session
-from marshmallow import ValidationError
+from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
+from database import SessionLocal
 from models.user import User
-from schemas.user import UserSignupSchema, UserLoginSchema, UserResponseSchema
-from dependencies import get_db, login_required, get_current_user
+from schemas.user import UserCreate, UserLogin, UserResponse
 
 auth_bp = Blueprint('auth', __name__)
 
-# Initialize schemas
-signup_schema = UserSignupSchema()
-login_schema = UserLoginSchema()
-user_response_schema = UserResponseSchema()
-users_response_schema = UserResponseSchema(many=True)
+def get_db():
+    """Get database session"""
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+def get_user_tasks(user):
+    """Helper function to extract all task states from a user"""
+    tasks = {}
+    for i in range(1, 32):  # task_1 to task_31
+        task_state = getattr(user, f'task_{i}', {})
+        tasks[i] = task_state
+    return tasks
 
 @auth_bp.route('/signup', methods=['POST'])
 def signup():
     """Create a new user account"""
     try:
-        # Validate input
-        data = signup_schema.load(request.get_json())
+        # Validate input with Pydantic
+        data = UserCreate(**request.get_json())
     except ValidationError as err:
-        return jsonify({"error": "Validation failed", "messages": err.messages}), 400
+        return jsonify({"error": "Validation failed", "details": err.errors()}), 400
     
-    db = get_db()
-    
-    # Check if username exists
-    existing_user = db.query(User).filter(User.username == data['username']).first()
-    if existing_user:
-        return jsonify({"error": "Username already exists"}), 409
-    
-    # Create new user
-    user = User(username=data['username'])
-    user.set_password(data['password'])
+    db = SessionLocal()
     
     try:
+        # Check if username exists
+        existing_user = db.query(User).filter(User.username == data.username).first()
+        if existing_user:
+            return jsonify({"error": "Username already exists"}), 409
+        
+        # Create new user
+        user = User(username=data.username)
+        user.set_password(data.password)
+        
         db.add(user)
         db.commit()
         db.refresh(user)
         
         # Auto-login after signup
-        session['user_id'] = user.id
+        session['user_id'] = user.user_id
         session['username'] = user.username
+        
+        # Return response using Pydantic schema
+        user_response = UserResponse(
+            user_id=user.user_id,
+            username=user.username,
+            created_at=user.created_at,
+            total_xp=user.total_xp,
+            total_xp_cat_1=user.total_xp_cat_1,
+            total_xp_cat_2=user.total_xp_cat_2,
+            total_xp_cat_3=user.total_xp_cat_3,
+            total_xp_cat_4=user.total_xp_cat_4,
+            total_xp_cat_5=user.total_xp_cat_5,
+            total_xp_cat_6=user.total_xp_cat_6
+        )
         
         return jsonify({
             "message": "User created successfully",
-            "user": user_response_schema.dump(user)
+            "user": user_response.model_dump()
         }), 201
         
     except IntegrityError:
@@ -53,91 +77,121 @@ def signup():
     except Exception as e:
         db.rollback()
         return jsonify({"error": "Database error", "message": str(e)}), 500
+    finally:
+        db.close()
 
 @auth_bp.route('/login', methods=['POST'])
 def login():
     """Authenticate user and create session"""
     try:
-        data = login_schema.load(request.get_json())
+        data = UserLogin(**request.get_json())
     except ValidationError as err:
-        return jsonify({"error": "Validation failed", "messages": err.messages}), 400
+        return jsonify({"error": "Validation failed", "details": err.errors()}), 400
     
-    db = get_db()
+    db = SessionLocal()
     
-    # Find user
-    user = db.query(User).filter(User.username == data['username']).first()
-    
-    if not user or not user.check_password(data['password']):
-        return jsonify({"error": "Invalid credentials"}), 401
-    
-    # Create session
-    session['user_id'] = user.id
-    session['username'] = user.username
-    
-    return jsonify({
-        "message": "Login successful",
-        "user": user_response_schema.dump(user)
-    }), 200
+    try:
+        # Find user
+        user = db.query(User).filter(User.username == data.username).first()
+        
+        if not user or not user.check_password(data.password):
+            return jsonify({"error": "Invalid credentials"}), 401
+        
+        # Create session
+        session['user_id'] = user.user_id
+        session['username'] = user.username
+        
+        user_response = UserResponse(
+            user_id=user.user_id,
+            username=user.username,
+            created_at=user.created_at,
+            total_xp=user.total_xp,
+            total_xp_cat_1=user.total_xp_cat_1,
+            total_xp_cat_2=user.total_xp_cat_2,
+            total_xp_cat_3=user.total_xp_cat_3,
+            total_xp_cat_4=user.total_xp_cat_4,
+            total_xp_cat_5=user.total_xp_cat_5,
+            total_xp_cat_6=user.total_xp_cat_6
+        )
+        
+        return jsonify({
+            "message": "Login successful",
+            "user": user_response.model_dump()
+        }), 200
+        
+    finally:
+        db.close()
 
 @auth_bp.route('/logout', methods=['POST'])
-@login_required
 def logout():
     """Clear user session"""
     session.clear()
     return jsonify({"message": "Logout successful"}), 200
 
-@auth_bp.route('/users', methods=['GET'])
-@login_required
-def get_users():
-    """Get all users"""
-    db = get_db()
-    
-    # Get all users sorted by XP
-    users = db.query(User).order_by(User.xp.desc()).all()
-    
-    return jsonify({
-        "users": users_response_schema.dump(users)
-    }), 200
-
 @auth_bp.route('/me', methods=['GET'])
-@login_required
 def get_me():
     """Get current authenticated user info"""
-    user = get_current_user(get_db())
+    if 'user_id' not in session:
+        return jsonify({"error": "Unauthorized"}), 401
     
-    if not user:
-        return jsonify({"error": "User not found"}), 404
-    
-    return jsonify({
-        "user": user_response_schema.dump(user)
-    }), 200
-
-@auth_bp.route('/me', methods=['PATCH'])
-@login_required
-def update_me():
-    """Update current user (e.g., XP)"""
-    db = get_db()
-    user = get_current_user(db)
-    
-    if not user:
-        return jsonify({"error": "User not found"}), 404
-    
-    data = request.get_json()
-    
-    # Update XP if provided
-    if 'xp' in data:
-        user.xp = data['xp']
-        user.calculate_level()
+    db = SessionLocal()
     
     try:
-        db.commit()
-        db.refresh(user)
+        user = db.query(User).filter(User.user_id == session['user_id']).first()
+        
+        if not user:
+            return jsonify({"error": "User not found"}), 404
+        
+        user_response = UserResponse(
+            user_id=user.user_id,
+            username=user.username,
+            created_at=user.created_at,
+            total_xp=user.total_xp,
+            total_xp_cat_1=user.total_xp_cat_1,
+            total_xp_cat_2=user.total_xp_cat_2,
+            total_xp_cat_3=user.total_xp_cat_3,
+            total_xp_cat_4=user.total_xp_cat_4,
+            total_xp_cat_5=user.total_xp_cat_5,
+            total_xp_cat_6=user.total_xp_cat_6
+        )
+        
+        return jsonify({"user": user_response.model_dump()}), 200
+        
+    finally:
+        db.close()
+
+@auth_bp.route('/users', methods=['GET'])
+def get_all_users():
+    """Get all users with their tasks"""
+    db = SessionLocal()
+    
+    try:
+        # Get all users sorted by total_xp descending
+        users = db.query(User).order_by(User.total_xp.desc()).all()
+        
+        users_list = [
+            {
+                "user_id": user.user_id,
+                "username": user.username,
+                "total_xp": user.total_xp,
+                "total_xp_cat_1": user.total_xp_cat_1,
+                "total_xp_cat_2": user.total_xp_cat_2,
+                "total_xp_cat_3": user.total_xp_cat_3,
+                "total_xp_cat_4": user.total_xp_cat_4,
+                "total_xp_cat_5": user.total_xp_cat_5,
+                "total_xp_cat_6": user.total_xp_cat_6,
+                "created_at": user.created_at.isoformat() if user.created_at else None,
+                "tasks": get_user_tasks(user)  # Add this line
+            }
+            for user in users
+        ]
         
         return jsonify({
-            "message": "User updated successfully",
-            "user": user_response_schema.dump(user)
+            "users": users_list,
+            "count": len(users_list)
         }), 200
         
     except Exception as e:
-        db.rollback()
-        return jsonify({"error": "Database error", "message": str(e)}), 500
+        return jsonify({"error": "Failed to fetch users", "message": str(e)}), 500
+    finally:
+        db.close()

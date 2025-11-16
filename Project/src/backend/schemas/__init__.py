@@ -3,6 +3,7 @@ from .user import (
     UserCreate,
     UserLogin,
     UserResponse,
+    UserResponseWithTasks,  # Add this
     LeaderboardEntry,
     TaskCompleteRequest,
     TaskStateResponse
@@ -13,6 +14,7 @@ __all__ = [
     "UserCreate",
     "UserLogin",
     "UserResponse",
+    "UserResponseWithTasks",  # Add this
     "LeaderboardEntry",
     "TaskCompleteRequest",
     "TaskStateResponse"
