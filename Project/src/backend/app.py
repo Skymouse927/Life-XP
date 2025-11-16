@@ -1,37 +1,41 @@
-# src/backend/app.py
+from dotenv import load_dotenv
+load_dotenv()
+
 from flask import Flask
 from flask_cors import CORS
-from flask_sqlalchemy import SQLAlchemy
-from config import Config
+from config import Settings
+from database import initialize_database
+from routes.auth import auth_bp
 
-# Initialize extensions
-db = SQLAlchemy()
+# Initialize Flask app
+app = Flask(__name__)
 
-def create_app(config_class=Config):
-    app = Flask(__name__)
-    app.config.from_object(config_class)
-    
-    # Initialize extensions
-    db.init_app(app)
-    CORS(app, supports_credentials=True, origins=[app.config['FRONTEND_URL']])
-    
-    # Register blueprints
-    from routes.auth import auth_bp
-    app.register_blueprint(auth_bp, url_prefix='/api/auth')
-    
-    @app.get("/api/health")
-    def health():
-        return {"status": "ok"}
-    
-    # Create tables
-    with app.app_context():
-        from models import Base, User
-        db.create_all()
-    
-    return app
+# Load settings
+settings = Settings()
 
-app = create_app()
+# Configure CORS
+CORS(app, supports_credentials=True, origins=[settings.FRONTEND_URL])
+
+# Secret key for sessions
+app.config['SECRET_KEY'] = settings.SECRET_KEY
+
+# Register blueprints
+
+app.register_blueprint(auth_bp, url_prefix='/api/auth')
+
+# Health check endpoint
+@app.route("/api/health", methods=["GET"])
+def health():
+    return {"status": "ok"}, 200
+
+# Initialize database on startup
+print("=" * 50)
+print("Initializing database...")
+print("=" * 50)
+
+with app.app_context():
+    initialize_database()
 
 if __name__ == "__main__":
-    print("Booting Flask on http://localhost:5050 ...")
-    app.run(host="0.0.0.0", port=5050, debug=True)
+    print(f"✅ Server running on http://localhost:5050")
+    app.run(host="0.0.0.0", port=5050, debug=settings.DEBUG)

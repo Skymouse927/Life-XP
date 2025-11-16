@@ -1,3 +1,19 @@
-from .user import UserSignupSchema, UserLoginSchema, UserResponseSchema, UserUpdateSchema
+from .user import (
+    TaskState,
+    UserCreate,
+    UserLogin,
+    UserResponse,
+    LeaderboardEntry,
+    TaskCompleteRequest,
+    TaskStateResponse
+)
 
-__all__ = ['UserSignupSchema', 'UserLoginSchema', 'UserResponseSchema', 'UserUpdateSchema']
+__all__ = [
+    "TaskState",
+    "UserCreate",
+    "UserLogin",
+    "UserResponse",
+    "LeaderboardEntry",
+    "TaskCompleteRequest",
+    "TaskStateResponse"
+]

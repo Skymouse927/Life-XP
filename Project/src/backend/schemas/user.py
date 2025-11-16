@@ -1,24 +1,98 @@
-from marshmallow import Schema, fields, validate, validates, ValidationError
+from pydantic import BaseModel, Field, field_validator
+from typing import Optional
+from datetime import datetime
 
-class UserSignupSchema(Schema):
-    username = fields.Str(required=True, validate=validate.Length(min=3, max=80))
-    password = fields.Str(required=True, validate=validate.Length(min=6))
+
+# === Task State Schema ===
+class TaskState(BaseModel):
+    """Represents the JSON structure for each task column"""
+    id: int
+    created_at: Optional[datetime] = None
+    completed: bool = False
+    description: str
+    xp_value: int
+    streak: int = 0
+    cooldown: int  # in seconds
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "id": 1,
+                "created_at": "2024-01-15T10:30:00",
+                "completed": True,
+                "description": "Call family",
+                "xp_value": 5,
+                "streak": 3,
+                "cooldown": 86400
+            }
+        }
+
+
+# === User Registration Schema ===
+class UserCreate(BaseModel):
+    """Schema for user registration"""
+    username: str = Field(..., min_length=3, max_length=255)
+    password: str = Field(..., min_length=6)
+
+    @field_validator('username')
+    @classmethod
+    def username_alphanumeric(cls, v):
+        if not v.replace('_', '').isalnum():
+            raise ValueError('Username must be alphanumeric (underscores allowed)')
+        return v
+
+
+# === User Login Schema ===
+class UserLogin(BaseModel):
+    """Schema for user login"""
+    username: str
+    password: str
+
+
+# === User Response Schema ===
+class UserResponse(BaseModel):
+    """Schema for returning user data (without password)"""
+    user_id: int
+    username: str
+    created_at: datetime
+    total_xp: int
+    total_xp_cat_1: int
+    total_xp_cat_2: int
+    total_xp_cat_3: int
+    total_xp_cat_4: int
+    total_xp_cat_5: int
+    total_xp_cat_6: int
+
+    class Config:
+        from_attributes = True
+
+
+# === Leaderboard Entry Schema ===
+class LeaderboardEntry(BaseModel):
+    """Schema for leaderboard entries"""
+    username: str
+    total_xp: int
+    rank: Optional[int] = None
+
+    class Config:
+        from_attributes = True
+
+
+# === Task Completion Request ===
+class TaskCompleteRequest(BaseModel):
+    """Schema for task completion request"""
+    task_id: int = Field(..., ge=1, le=31)
     
-    @validates('username')
-    def validate_username(self, value):
-        if not value.isalnum():
-            raise ValidationError("Username must be alphanumeric")
+    @field_validator('task_id')
+    @classmethod
+    def validate_task_id(cls, v):
+        if not 1 <= v <= 31:
+            raise ValueError('task_id must be between 1 and 31')
+        return v
 
-class UserLoginSchema(Schema):
-    username = fields.Str(required=True)
-    password = fields.Str(required=True)
 
-class UserResponseSchema(Schema):
-    id = fields.Int()
-    username = fields.Str()
-    xp = fields.Int()
-    level = fields.Int()
-    created_at = fields.DateTime()
-
-class UserUpdateSchema(Schema):
-    xp = fields.Int()
+# === Task State Response ===
+class TaskStateResponse(BaseModel):
+    """Schema for returning task state"""
+    task_id: int
+    state: TaskState
