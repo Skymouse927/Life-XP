@@ -700,6 +700,26 @@ body {
   font-weight: 500;
 }
 
+/* Error and Loading Styles */
+.error-message {
+  background-color: #fee;
+  color: #c33;
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  border: 1px solid #fcc;
+  font-size: 14px;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-size: 18px;
+  color: #666;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .navbar {
