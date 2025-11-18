@@ -56,6 +56,10 @@ class UserResponse(BaseModel):
     username: str
     created_at: datetime
     total_xp: int
+    level: int
+    rank_tier: int  # Changed from str to int (1-30)
+    xp_in_current_level: int
+    xp_to_next_level: int
     total_xp_cat_1: int
     total_xp_cat_2: int
     total_xp_cat_3: int

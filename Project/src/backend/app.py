@@ -19,7 +19,9 @@ app.config['SECRET_KEY'] = settings.SECRET_KEY
 
 # Register blueprints
 from routes.auth import auth_bp
+from routes.tasks import tasks_bp
 app.register_blueprint(auth_bp, url_prefix='/api/auth')
+app.register_blueprint(tasks_bp, url_prefix='/api/tasks')
 
 # Health check endpoint
 @app.route("/api/health", methods=["GET"])

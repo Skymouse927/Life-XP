@@ -1,0 +1,143 @@
+from flask import Blueprint, request, jsonify, session
+from pydantic import ValidationError
+from database import SessionLocal
+from models.user import User
+from schemas.user import TaskCompleteRequest
+from task_config import get_task_definition, TASK_DEFINITIONS
+from datetime import datetime, timedelta
+
+tasks_bp = Blueprint('tasks', __name__)
+
+@tasks_bp.route('/complete', methods=['POST'])
+def complete_task():
+    """Complete a task and award XP"""
+    # Check authentication
+    if 'user_id' not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+    
+    try:
+        # Validate request
+        data = TaskCompleteRequest(**request.get_json())
+        task_id = data.task_id
+    except ValidationError as err:
+        return jsonify({"error": "Validation failed", "details": err.errors()}), 400
+    
+    # Get task definition
+    task_def = get_task_definition(task_id)
+    if not task_def:
+        return jsonify({"error": "Invalid task ID"}), 404
+    
+    db = SessionLocal()
+    
+    try:
+        # Get user
+        user = db.query(User).filter(User.user_id == session['user_id']).first()
+        if not user:
+            return jsonify({"error": "User not found"}), 404
+        
+        # Complete the task and award XP
+        user.complete_task(
+            task_id=task_id,
+            xp_value=task_def['xp_value'],
+            category=task_def['category']
+        )
+        
+        # Commit changes
+        db.commit()
+        db.refresh(user)
+        
+        # Return success response
+        return jsonify({
+            "message": "Task completed successfully",
+            "xp_awarded": task_def['xp_value'],
+            "task": {
+                "id": task_id,
+                "description": task_def['description'],
+                "category": task_def['category']
+            },
+            "user": {
+                "total_xp": user.total_xp,
+                "level": user.level,
+                "rank_tier": user.rank_tier,
+                "xp_in_current_level": user.xp_in_current_level,
+                "xp_to_next_level": user.xp_to_next_level
+            },
+            "task_state": user.get_task_state(task_id)
+        }), 200
+        
+    except Exception as e:
+        db.rollback()
+        return jsonify({"error": "Failed to complete task", "message": str(e)}), 500
+    finally:
+        db.close()
+
+@tasks_bp.route('/list', methods=['GET'])
+def list_tasks():
+    """Get all available tasks with their definitions"""
+    if 'user_id' not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+    
+    db = SessionLocal()
+    
+    try:
+        user = db.query(User).filter(User.user_id == session['user_id']).first()
+        if not user:
+            return jsonify({"error": "User not found"}), 404
+        
+        # Build task list with user's progress
+        tasks = []
+        for task_id, task_def in TASK_DEFINITIONS.items():
+            task_state = user.get_task_state(task_id)
+            
+            tasks.append({
+                **task_def,
+                "total_completions": task_state.get('total_completions', 0),
+                "last_completed": task_state.get('last_completed')
+            })
+        
+        return jsonify({
+            "tasks": tasks,
+            "user": {
+                "total_xp": user.total_xp,
+                "level": user.level,
+                "rank_tier": user.rank_tier
+            }
+        }), 200
+        
+    finally:
+        db.close()
+
+@tasks_bp.route('/my-progress', methods=['GET'])
+def get_my_progress():
+    """Get detailed user progress including rank and XP breakdown"""
+    if 'user_id' not in session:
+        return jsonify({"error": "Unauthorized"}), 401
+    
+    db = SessionLocal()
+    
+    try:
+        user = db.query(User).filter(User.user_id == session['user_id']).first()
+        if not user:
+            return jsonify({"error": "User not found"}), 404
+        
+        return jsonify({
+            "user_id": user.user_id,
+            "username": user.username,
+            "total_xp": user.total_xp,
+            "level": user.level,
+            "xp_in_current_level": user.xp_in_current_level,
+            "xp_to_next_level": user.xp_to_next_level,
+            "rank_tier": user.rank_tier,
+            "rank_progress": user.get_rank_progress(),
+            "category_xp": {
+                "mental_health": user.total_xp_cat_1,
+                "physical_health": user.total_xp_cat_2,
+                "nutrition": user.total_xp_cat_3,
+                "productivity": user.total_xp_cat_4,
+                "hygiene": user.total_xp_cat_5,
+                "bonus": user.total_xp_cat_6
+            }
+        }), 200
+        
+    finally:
+        db.close()

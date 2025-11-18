@@ -611,19 +611,265 @@ body {
   border-bottom: 2px solid var(--light-gray);
 }
 
-.profile-avatar {
-  width: 75px;
-  height: 75px;
-  background: var(--primary-green);
-  color: var(--white);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+.profile-rank-badge {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
   flex-shrink: 0;
+  transition: filter 0.3s ease;
+}
+
+/* No glow for ranks 1-5 */
+.profile-rank-badge[data-rank="1"],
+.profile-rank-badge[data-rank="2"],
+.profile-rank-badge[data-rank="3"],
+.profile-rank-badge[data-rank="4"],
+.profile-rank-badge[data-rank="5"] {
+  filter: none;
+}
+
+/* Green glow for ranks 6-10 */
+.profile-rank-badge[data-rank="6"] { animation: glow-green-weak 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="7"] { animation: glow-green-medium 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="8"] { animation: glow-green-strong 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="9"] { animation: glow-green-stronger 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="10"] { animation: glow-green-max 3s ease-in-out infinite; }
+
+/* Blue glow for ranks 11-15 */
+.profile-rank-badge[data-rank="11"] { animation: glow-blue-weak 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="12"] { animation: glow-blue-medium 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="13"] { animation: glow-blue-strong 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="14"] { animation: glow-blue-stronger 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="15"] { animation: glow-blue-max 3s ease-in-out infinite; }
+
+/* Purple glow for ranks 16-20 */
+.profile-rank-badge[data-rank="16"] { animation: glow-purple-weak 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="17"] { animation: glow-purple-medium 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="18"] { animation: glow-purple-strong 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="19"] { animation: glow-purple-stronger 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="20"] { animation: glow-purple-max 3s ease-in-out infinite; }
+
+/* Orange glow for ranks 21-25 */
+.profile-rank-badge[data-rank="21"] { animation: glow-orange-weak 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="22"] { animation: glow-orange-medium 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="23"] { animation: glow-orange-strong 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="24"] { animation: glow-orange-stronger 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="25"] { animation: glow-orange-max 3s ease-in-out infinite; }
+
+/* Gold glow for ranks 26-30 */
+.profile-rank-badge[data-rank="26"] { animation: glow-gold-weak 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="27"] { animation: glow-gold-medium 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="28"] { animation: glow-gold-strong 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="29"] { animation: glow-gold-stronger 3s ease-in-out infinite; }
+.profile-rank-badge[data-rank="30"] { animation: glow-gold-legendary 2s ease-in-out infinite; }
+
+/* Green glow animations (ranks 6-10) */
+@keyframes glow-green-weak {
+  0% { filter: drop-shadow(3px 3px 8px rgba(50, 205, 50, 0.4)) drop-shadow(-3px -3px 12px rgba(50, 205, 50, 0.2)); }
+  25% { filter: drop-shadow(-3px 3px 10px rgba(50, 205, 50, 0.5)) drop-shadow(3px -3px 15px rgba(50, 205, 50, 0.25)); }
+  50% { filter: drop-shadow(-3px -3px 12px rgba(50, 205, 50, 0.6)) drop-shadow(3px 3px 18px rgba(50, 205, 50, 0.3)); }
+  75% { filter: drop-shadow(3px -3px 10px rgba(50, 205, 50, 0.5)) drop-shadow(-3px 3px 15px rgba(50, 205, 50, 0.25)); }
+  100% { filter: drop-shadow(3px 3px 8px rgba(50, 205, 50, 0.4)) drop-shadow(-3px -3px 12px rgba(50, 205, 50, 0.2)); }
+}
+@keyframes glow-green-medium {
+  0% { filter: drop-shadow(4px 4px 10px rgba(50, 205, 50, 0.5)) drop-shadow(-4px -4px 15px rgba(50, 205, 50, 0.3)); }
+  25% { filter: drop-shadow(-4px 4px 13px rgba(50, 205, 50, 0.6)) drop-shadow(4px -4px 18px rgba(50, 205, 50, 0.35)); }
+  50% { filter: drop-shadow(-4px -4px 15px rgba(50, 205, 50, 0.7)) drop-shadow(4px 4px 22px rgba(50, 205, 50, 0.4)); }
+  75% { filter: drop-shadow(4px -4px 13px rgba(50, 205, 50, 0.6)) drop-shadow(-4px 4px 18px rgba(50, 205, 50, 0.35)); }
+  100% { filter: drop-shadow(4px 4px 10px rgba(50, 205, 50, 0.5)) drop-shadow(-4px -4px 15px rgba(50, 205, 50, 0.3)); }
+}
+@keyframes glow-green-strong {
+  0% { filter: drop-shadow(5px 5px 12px rgba(50, 205, 50, 0.6)) drop-shadow(-5px -5px 18px rgba(50, 205, 50, 0.4)); }
+  25% { filter: drop-shadow(-5px 5px 16px rgba(50, 205, 50, 0.7)) drop-shadow(5px -5px 22px rgba(50, 205, 50, 0.45)); }
+  50% { filter: drop-shadow(-5px -5px 18px rgba(50, 205, 50, 0.8)) drop-shadow(5px 5px 26px rgba(50, 205, 50, 0.5)); }
+  75% { filter: drop-shadow(5px -5px 16px rgba(50, 205, 50, 0.7)) drop-shadow(-5px 5px 22px rgba(50, 205, 50, 0.45)); }
+  100% { filter: drop-shadow(5px 5px 12px rgba(50, 205, 50, 0.6)) drop-shadow(-5px -5px 18px rgba(50, 205, 50, 0.4)); }
+}
+@keyframes glow-green-stronger {
+  0% { filter: drop-shadow(6px 6px 15px rgba(50, 205, 50, 0.7)) drop-shadow(-6px -6px 22px rgba(50, 205, 50, 0.5)); }
+  25% { filter: drop-shadow(-6px 6px 20px rgba(50, 205, 50, 0.8)) drop-shadow(6px -6px 28px rgba(50, 205, 50, 0.55)); }
+  50% { filter: drop-shadow(-6px -6px 22px rgba(50, 205, 50, 0.9)) drop-shadow(6px 6px 32px rgba(50, 205, 50, 0.6)); }
+  75% { filter: drop-shadow(6px -6px 20px rgba(50, 205, 50, 0.8)) drop-shadow(-6px 6px 28px rgba(50, 205, 50, 0.55)); }
+  100% { filter: drop-shadow(6px 6px 15px rgba(50, 205, 50, 0.7)) drop-shadow(-6px -6px 22px rgba(50, 205, 50, 0.5)); }
+}
+@keyframes glow-green-max {
+  0% { filter: drop-shadow(8px 8px 18px rgba(50, 205, 50, 0.8)) drop-shadow(-8px -8px 25px rgba(50, 205, 50, 0.6)); }
+  25% { filter: drop-shadow(-8px 8px 24px rgba(50, 205, 50, 0.9)) drop-shadow(8px -8px 32px rgba(50, 205, 50, 0.65)); }
+  50% { filter: drop-shadow(-8px -8px 25px rgba(50, 205, 50, 1)) drop-shadow(8px 8px 38px rgba(50, 205, 50, 0.7)); }
+  75% { filter: drop-shadow(8px -8px 24px rgba(50, 205, 50, 0.9)) drop-shadow(-8px 8px 32px rgba(50, 205, 50, 0.65)); }
+  100% { filter: drop-shadow(8px 8px 18px rgba(50, 205, 50, 0.8)) drop-shadow(-8px -8px 25px rgba(50, 205, 50, 0.6)); }
+}
+
+/* Blue glow animations (ranks 11-15) */
+@keyframes glow-blue-weak {
+  0% { filter: drop-shadow(3px 3px 8px rgba(30, 144, 255, 0.4)) drop-shadow(-3px -3px 12px rgba(30, 144, 255, 0.2)); }
+  25% { filter: drop-shadow(-3px 3px 10px rgba(30, 144, 255, 0.5)) drop-shadow(3px -3px 15px rgba(30, 144, 255, 0.25)); }
+  50% { filter: drop-shadow(-3px -3px 12px rgba(30, 144, 255, 0.6)) drop-shadow(3px 3px 18px rgba(30, 144, 255, 0.3)); }
+  75% { filter: drop-shadow(3px -3px 10px rgba(30, 144, 255, 0.5)) drop-shadow(-3px 3px 15px rgba(30, 144, 255, 0.25)); }
+  100% { filter: drop-shadow(3px 3px 8px rgba(30, 144, 255, 0.4)) drop-shadow(-3px -3px 12px rgba(30, 144, 255, 0.2)); }
+}
+@keyframes glow-blue-medium {
+  0% { filter: drop-shadow(4px 4px 10px rgba(30, 144, 255, 0.5)) drop-shadow(-4px -4px 15px rgba(30, 144, 255, 0.3)); }
+  25% { filter: drop-shadow(-4px 4px 13px rgba(30, 144, 255, 0.6)) drop-shadow(4px -4px 18px rgba(30, 144, 255, 0.35)); }
+  50% { filter: drop-shadow(-4px -4px 15px rgba(30, 144, 255, 0.7)) drop-shadow(4px 4px 22px rgba(30, 144, 255, 0.4)); }
+  75% { filter: drop-shadow(4px -4px 13px rgba(30, 144, 255, 0.6)) drop-shadow(-4px 4px 18px rgba(30, 144, 255, 0.35)); }
+  100% { filter: drop-shadow(4px 4px 10px rgba(30, 144, 255, 0.5)) drop-shadow(-4px -4px 15px rgba(30, 144, 255, 0.3)); }
+}
+@keyframes glow-blue-strong {
+  0% { filter: drop-shadow(5px 5px 12px rgba(30, 144, 255, 0.6)) drop-shadow(-5px -5px 18px rgba(30, 144, 255, 0.4)); }
+  25% { filter: drop-shadow(-5px 5px 16px rgba(30, 144, 255, 0.7)) drop-shadow(5px -5px 22px rgba(30, 144, 255, 0.45)); }
+  50% { filter: drop-shadow(-5px -5px 18px rgba(30, 144, 255, 0.8)) drop-shadow(5px 5px 26px rgba(30, 144, 255, 0.5)); }
+  75% { filter: drop-shadow(5px -5px 16px rgba(30, 144, 255, 0.7)) drop-shadow(-5px 5px 22px rgba(30, 144, 255, 0.45)); }
+  100% { filter: drop-shadow(5px 5px 12px rgba(30, 144, 255, 0.6)) drop-shadow(-5px -5px 18px rgba(30, 144, 255, 0.4)); }
+}
+@keyframes glow-blue-stronger {
+  0% { filter: drop-shadow(6px 6px 15px rgba(30, 144, 255, 0.7)) drop-shadow(-6px -6px 22px rgba(30, 144, 255, 0.5)); }
+  25% { filter: drop-shadow(-6px 6px 20px rgba(30, 144, 255, 0.8)) drop-shadow(6px -6px 28px rgba(30, 144, 255, 0.55)); }
+  50% { filter: drop-shadow(-6px -6px 22px rgba(30, 144, 255, 0.9)) drop-shadow(6px 6px 32px rgba(30, 144, 255, 0.6)); }
+  75% { filter: drop-shadow(6px -6px 20px rgba(30, 144, 255, 0.8)) drop-shadow(-6px 6px 28px rgba(30, 144, 255, 0.55)); }
+  100% { filter: drop-shadow(6px 6px 15px rgba(30, 144, 255, 0.7)) drop-shadow(-6px -6px 22px rgba(30, 144, 255, 0.5)); }
+}
+@keyframes glow-blue-max {
+  0% { filter: drop-shadow(8px 8px 18px rgba(30, 144, 255, 0.8)) drop-shadow(-8px -8px 25px rgba(30, 144, 255, 0.6)); }
+  25% { filter: drop-shadow(-8px 8px 24px rgba(30, 144, 255, 0.9)) drop-shadow(8px -8px 32px rgba(30, 144, 255, 0.65)); }
+  50% { filter: drop-shadow(-8px -8px 25px rgba(30, 144, 255, 1)) drop-shadow(8px 8px 38px rgba(30, 144, 255, 0.7)); }
+  75% { filter: drop-shadow(8px -8px 24px rgba(30, 144, 255, 0.9)) drop-shadow(-8px 8px 32px rgba(30, 144, 255, 0.65)); }
+  100% { filter: drop-shadow(8px 8px 18px rgba(30, 144, 255, 0.8)) drop-shadow(-8px -8px 25px rgba(30, 144, 255, 0.6)); }
+}
+
+/* Purple glow animations (ranks 16-20) */
+@keyframes glow-purple-weak {
+  0% { filter: drop-shadow(3px 3px 8px rgba(138, 43, 226, 0.4)) drop-shadow(-3px -3px 12px rgba(138, 43, 226, 0.2)); }
+  25% { filter: drop-shadow(-3px 3px 10px rgba(138, 43, 226, 0.5)) drop-shadow(3px -3px 15px rgba(138, 43, 226, 0.25)); }
+  50% { filter: drop-shadow(-3px -3px 12px rgba(138, 43, 226, 0.6)) drop-shadow(3px 3px 18px rgba(138, 43, 226, 0.3)); }
+  75% { filter: drop-shadow(3px -3px 10px rgba(138, 43, 226, 0.5)) drop-shadow(-3px 3px 15px rgba(138, 43, 226, 0.25)); }
+  100% { filter: drop-shadow(3px 3px 8px rgba(138, 43, 226, 0.4)) drop-shadow(-3px -3px 12px rgba(138, 43, 226, 0.2)); }
+}
+@keyframes glow-purple-medium {
+  0% { filter: drop-shadow(4px 4px 10px rgba(138, 43, 226, 0.5)) drop-shadow(-4px -4px 15px rgba(138, 43, 226, 0.3)); }
+  25% { filter: drop-shadow(-4px 4px 13px rgba(138, 43, 226, 0.6)) drop-shadow(4px -4px 18px rgba(138, 43, 226, 0.35)); }
+  50% { filter: drop-shadow(-4px -4px 15px rgba(138, 43, 226, 0.7)) drop-shadow(4px 4px 22px rgba(138, 43, 226, 0.4)); }
+  75% { filter: drop-shadow(4px -4px 13px rgba(138, 43, 226, 0.6)) drop-shadow(-4px 4px 18px rgba(138, 43, 226, 0.35)); }
+  100% { filter: drop-shadow(4px 4px 10px rgba(138, 43, 226, 0.5)) drop-shadow(-4px -4px 15px rgba(138, 43, 226, 0.3)); }
+}
+@keyframes glow-purple-strong {
+  0% { filter: drop-shadow(5px 5px 12px rgba(138, 43, 226, 0.6)) drop-shadow(-5px -5px 18px rgba(138, 43, 226, 0.4)); }
+  25% { filter: drop-shadow(-5px 5px 16px rgba(138, 43, 226, 0.7)) drop-shadow(5px -5px 22px rgba(138, 43, 226, 0.45)); }
+  50% { filter: drop-shadow(-5px -5px 18px rgba(138, 43, 226, 0.8)) drop-shadow(5px 5px 26px rgba(138, 43, 226, 0.5)); }
+  75% { filter: drop-shadow(5px -5px 16px rgba(138, 43, 226, 0.7)) drop-shadow(-5px 5px 22px rgba(138, 43, 226, 0.45)); }
+  100% { filter: drop-shadow(5px 5px 12px rgba(138, 43, 226, 0.6)) drop-shadow(-5px -5px 18px rgba(138, 43, 226, 0.4)); }
+}
+@keyframes glow-purple-stronger {
+  0% { filter: drop-shadow(6px 6px 15px rgba(138, 43, 226, 0.7)) drop-shadow(-6px -6px 22px rgba(138, 43, 226, 0.5)); }
+  25% { filter: drop-shadow(-6px 6px 20px rgba(138, 43, 226, 0.8)) drop-shadow(6px -6px 28px rgba(138, 43, 226, 0.55)); }
+  50% { filter: drop-shadow(-6px -6px 22px rgba(138, 43, 226, 0.9)) drop-shadow(6px 6px 32px rgba(138, 43, 226, 0.6)); }
+  75% { filter: drop-shadow(6px -6px 20px rgba(138, 43, 226, 0.8)) drop-shadow(-6px 6px 28px rgba(138, 43, 226, 0.55)); }
+  100% { filter: drop-shadow(6px 6px 15px rgba(138, 43, 226, 0.7)) drop-shadow(-6px -6px 22px rgba(138, 43, 226, 0.5)); }
+}
+@keyframes glow-purple-max {
+  0% { filter: drop-shadow(8px 8px 18px rgba(138, 43, 226, 0.8)) drop-shadow(-8px -8px 25px rgba(138, 43, 226, 0.6)); }
+  25% { filter: drop-shadow(-8px 8px 24px rgba(138, 43, 226, 0.9)) drop-shadow(8px -8px 32px rgba(138, 43, 226, 0.65)); }
+  50% { filter: drop-shadow(-8px -8px 25px rgba(138, 43, 226, 1)) drop-shadow(8px 8px 38px rgba(138, 43, 226, 0.7)); }
+  75% { filter: drop-shadow(8px -8px 24px rgba(138, 43, 226, 0.9)) drop-shadow(-8px 8px 32px rgba(138, 43, 226, 0.65)); }
+  100% { filter: drop-shadow(8px 8px 18px rgba(138, 43, 226, 0.8)) drop-shadow(-8px -8px 25px rgba(138, 43, 226, 0.6)); }
+}
+
+/* Orange glow animations (ranks 21-25) */
+@keyframes glow-orange-weak {
+  0% { filter: drop-shadow(3px 3px 8px rgba(255, 140, 0, 0.4)) drop-shadow(-3px -3px 12px rgba(255, 140, 0, 0.2)); }
+  25% { filter: drop-shadow(-3px 3px 10px rgba(255, 140, 0, 0.5)) drop-shadow(3px -3px 15px rgba(255, 140, 0, 0.25)); }
+  50% { filter: drop-shadow(-3px -3px 12px rgba(255, 140, 0, 0.6)) drop-shadow(3px 3px 18px rgba(255, 140, 0, 0.3)); }
+  75% { filter: drop-shadow(3px -3px 10px rgba(255, 140, 0, 0.5)) drop-shadow(-3px 3px 15px rgba(255, 140, 0, 0.25)); }
+  100% { filter: drop-shadow(3px 3px 8px rgba(255, 140, 0, 0.4)) drop-shadow(-3px -3px 12px rgba(255, 140, 0, 0.2)); }
+}
+@keyframes glow-orange-medium {
+  0% { filter: drop-shadow(4px 4px 10px rgba(255, 140, 0, 0.5)) drop-shadow(-4px -4px 15px rgba(255, 140, 0, 0.3)); }
+  25% { filter: drop-shadow(-4px 4px 13px rgba(255, 140, 0, 0.6)) drop-shadow(4px -4px 18px rgba(255, 140, 0, 0.35)); }
+  50% { filter: drop-shadow(-4px -4px 15px rgba(255, 140, 0, 0.7)) drop-shadow(4px 4px 22px rgba(255, 140, 0, 0.4)); }
+  75% { filter: drop-shadow(4px -4px 13px rgba(255, 140, 0, 0.6)) drop-shadow(-4px 4px 18px rgba(255, 140, 0, 0.35)); }
+  100% { filter: drop-shadow(4px 4px 10px rgba(255, 140, 0, 0.5)) drop-shadow(-4px -4px 15px rgba(255, 140, 0, 0.3)); }
+}
+@keyframes glow-orange-strong {
+  0% { filter: drop-shadow(5px 5px 12px rgba(255, 140, 0, 0.6)) drop-shadow(-5px -5px 18px rgba(255, 140, 0, 0.4)); }
+  25% { filter: drop-shadow(-5px 5px 16px rgba(255, 140, 0, 0.7)) drop-shadow(5px -5px 22px rgba(255, 140, 0, 0.45)); }
+  50% { filter: drop-shadow(-5px -5px 18px rgba(255, 140, 0, 0.8)) drop-shadow(5px 5px 26px rgba(255, 140, 0, 0.5)); }
+  75% { filter: drop-shadow(5px -5px 16px rgba(255, 140, 0, 0.7)) drop-shadow(-5px 5px 22px rgba(255, 140, 0, 0.45)); }
+  100% { filter: drop-shadow(5px 5px 12px rgba(255, 140, 0, 0.6)) drop-shadow(-5px -5px 18px rgba(255, 140, 0, 0.4)); }
+}
+@keyframes glow-orange-stronger {
+  0% { filter: drop-shadow(6px 6px 15px rgba(255, 140, 0, 0.7)) drop-shadow(-6px -6px 22px rgba(255, 140, 0, 0.5)); }
+  25% { filter: drop-shadow(-6px 6px 20px rgba(255, 140, 0, 0.8)) drop-shadow(6px -6px 28px rgba(255, 140, 0, 0.55)); }
+  50% { filter: drop-shadow(-6px -6px 22px rgba(255, 140, 0, 0.9)) drop-shadow(6px 6px 32px rgba(255, 140, 0, 0.6)); }
+  75% { filter: drop-shadow(6px -6px 20px rgba(255, 140, 0, 0.8)) drop-shadow(-6px 6px 28px rgba(255, 140, 0, 0.55)); }
+  100% { filter: drop-shadow(6px 6px 15px rgba(255, 140, 0, 0.7)) drop-shadow(-6px -6px 22px rgba(255, 140, 0, 0.5)); }
+}
+@keyframes glow-orange-max {
+  0% { filter: drop-shadow(8px 8px 18px rgba(255, 140, 0, 0.8)) drop-shadow(-8px -8px 25px rgba(255, 140, 0, 0.6)); }
+  25% { filter: drop-shadow(-8px 8px 24px rgba(255, 140, 0, 0.9)) drop-shadow(8px -8px 32px rgba(255, 140, 0, 0.65)); }
+  50% { filter: drop-shadow(-8px -8px 25px rgba(255, 140, 0, 1)) drop-shadow(8px 8px 38px rgba(255, 140, 0, 0.7)); }
+  75% { filter: drop-shadow(8px -8px 24px rgba(255, 140, 0, 0.9)) drop-shadow(-8px 8px 32px rgba(255, 140, 0, 0.65)); }
+  100% { filter: drop-shadow(8px 8px 18px rgba(255, 140, 0, 0.8)) drop-shadow(-8px -8px 25px rgba(255, 140, 0, 0.6)); }
+}
+
+/* Gold glow animations (ranks 26-30) */
+@keyframes glow-gold-weak {
+  0% { filter: drop-shadow(4px 4px 10px rgba(255, 215, 0, 0.5)) drop-shadow(-4px -4px 15px rgba(255, 215, 0, 0.3)); }
+  25% { filter: drop-shadow(-4px 4px 13px rgba(255, 215, 0, 0.6)) drop-shadow(4px -4px 18px rgba(255, 215, 0, 0.35)); }
+  50% { filter: drop-shadow(-4px -4px 15px rgba(255, 215, 0, 0.7)) drop-shadow(4px 4px 22px rgba(255, 215, 0, 0.4)); }
+  75% { filter: drop-shadow(4px -4px 13px rgba(255, 215, 0, 0.6)) drop-shadow(-4px 4px 18px rgba(255, 215, 0, 0.35)); }
+  100% { filter: drop-shadow(4px 4px 10px rgba(255, 215, 0, 0.5)) drop-shadow(-4px -4px 15px rgba(255, 215, 0, 0.3)); }
+}
+@keyframes glow-gold-medium {
+  0% { filter: drop-shadow(5px 5px 12px rgba(255, 215, 0, 0.6)) drop-shadow(-5px -5px 18px rgba(255, 215, 0, 0.4)); }
+  25% { filter: drop-shadow(-5px 5px 16px rgba(255, 215, 0, 0.7)) drop-shadow(5px -5px 22px rgba(255, 215, 0, 0.45)); }
+  50% { filter: drop-shadow(-5px -5px 18px rgba(255, 215, 0, 0.8)) drop-shadow(5px 5px 26px rgba(255, 215, 0, 0.5)); }
+  75% { filter: drop-shadow(5px -5px 16px rgba(255, 215, 0, 0.7)) drop-shadow(-5px 5px 22px rgba(255, 215, 0, 0.45)); }
+  100% { filter: drop-shadow(5px 5px 12px rgba(255, 215, 0, 0.6)) drop-shadow(-5px -5px 18px rgba(255, 215, 0, 0.4)); }
+}
+@keyframes glow-gold-strong {
+  0% { filter: drop-shadow(6px 6px 15px rgba(255, 215, 0, 0.7)) drop-shadow(-6px -6px 22px rgba(255, 215, 0, 0.5)); }
+  25% { filter: drop-shadow(-6px 6px 20px rgba(255, 215, 0, 0.8)) drop-shadow(6px -6px 28px rgba(255, 215, 0, 0.55)); }
+  50% { filter: drop-shadow(-6px -6px 22px rgba(255, 215, 0, 0.9)) drop-shadow(6px 6px 32px rgba(255, 215, 0, 0.6)); }
+  75% { filter: drop-shadow(6px -6px 20px rgba(255, 215, 0, 0.8)) drop-shadow(-6px 6px 28px rgba(255, 215, 0, 0.55)); }
+  100% { filter: drop-shadow(6px 6px 15px rgba(255, 215, 0, 0.7)) drop-shadow(-6px -6px 22px rgba(255, 215, 0, 0.5)); }
+}
+@keyframes glow-gold-stronger {
+  0% { filter: drop-shadow(8px 8px 18px rgba(255, 215, 0, 0.8)) drop-shadow(-8px -8px 25px rgba(255, 215, 0, 0.6)); }
+  25% { filter: drop-shadow(-8px 8px 24px rgba(255, 215, 0, 0.9)) drop-shadow(8px -8px 32px rgba(255, 215, 0, 0.65)); }
+  50% { filter: drop-shadow(-8px -8px 25px rgba(255, 215, 0, 1)) drop-shadow(8px 8px 38px rgba(255, 215, 0, 0.7)); }
+  75% { filter: drop-shadow(8px -8px 24px rgba(255, 215, 0, 0.9)) drop-shadow(-8px 8px 32px rgba(255, 215, 0, 0.65)); }
+  100% { filter: drop-shadow(8px 8px 18px rgba(255, 215, 0, 0.8)) drop-shadow(-8px -8px 25px rgba(255, 215, 0, 0.6)); }
+}
+@keyframes glow-gold-legendary {
+  0% { 
+    filter: drop-shadow(10px 10px 25px rgba(255, 215, 0, 1)) 
+            drop-shadow(-10px -10px 35px rgba(255, 215, 0, 0.8)) 
+            drop-shadow(0 0 15px rgba(255, 255, 255, 0.6)); 
+  }
+  25% { 
+    filter: drop-shadow(-10px 10px 32px rgba(255, 215, 0, 1)) 
+            drop-shadow(10px -10px 42px rgba(255, 215, 0, 0.85)) 
+            drop-shadow(0 0 20px rgba(255, 255, 255, 0.7)); 
+  }
+  50% { 
+    filter: drop-shadow(-10px -10px 35px rgba(255, 215, 0, 1)) 
+            drop-shadow(10px 10px 48px rgba(255, 215, 0, 0.9)) 
+            drop-shadow(0 0 25px rgba(255, 255, 255, 0.8)); 
+  }
+  75% { 
+    filter: drop-shadow(10px -10px 32px rgba(255, 215, 0, 1)) 
+            drop-shadow(-10px 10px 42px rgba(255, 215, 0, 0.85)) 
+            drop-shadow(0 0 20px rgba(255, 255, 255, 0.7)); 
+  }
+  100% { 
+    filter: drop-shadow(10px 10px 25px rgba(255, 215, 0, 1)) 
+            drop-shadow(-10px -10px 35px rgba(255, 215, 0, 0.8)) 
+            drop-shadow(0 0 15px rgba(255, 255, 255, 0.6)); 
+  }
+}
+
+.profile-info {
+  flex: 1;
 }
 
 .profile-info h3 {
@@ -637,6 +883,13 @@ body {
   font-size: 0.95rem;
   color: var(--primary-green);
   font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.profile-total-xp {
+  font-size: 0.85rem;
+  color: var(--gray);
+  font-weight: 500;
 }
 
 .xp-progress {
