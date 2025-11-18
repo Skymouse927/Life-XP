@@ -107,6 +107,21 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const refreshUser = async () => {
+    try {
+      const response = await fetch(`${API_URL}/api/auth/me`, {
+        credentials: 'include',
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setUser(data.user);
+      }
+    } catch (err) {
+      console.error('Failed to refresh user:', err);
+    }
+  };
+
   const value = {
     user,
     loading,
@@ -114,6 +129,7 @@ export const AuthProvider = ({ children }) => {
     signup,
     login,
     logout,
+    refreshUser,
     isAuthenticated: !!user,
   };
 

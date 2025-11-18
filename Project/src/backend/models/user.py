@@ -72,11 +72,79 @@ class User(Base):
 
     def get_task_state(self, task_id: int):
         """Returns the JSON for a specific task number."""
-        return getattr(self, f"task_{task_id}")
+        return getattr(self, f"task_{task_id}", {})
 
     def update_task_state(self, task_id: int, new_state: dict):
         """Updates the JSON for a specific task."""
         setattr(self, f"task_{task_id}", new_state)
+    
+    def complete_task(self, task_id: int, xp_value: int, category: int):
+        """
+        Complete a task and award XP.
+        Updates total XP, category XP, and task state.
+        Returns the updated user.
+        """
+        from datetime import datetime
+        
+        # Update total XP
+        self.total_xp += xp_value
+        
+        # Update category XP
+        category_field = f"total_xp_cat_{category}"
+        current_cat_xp = getattr(self, category_field, 0)
+        setattr(self, category_field, current_cat_xp + xp_value)
+        
+        # Get current task state or create new one
+        task_state = self.get_task_state(task_id)
+        
+        # Update task state with timestamp only (for future feature implementation)
+        new_state = {
+            "id": task_id,
+            "last_completed": datetime.utcnow().isoformat(),
+            "total_completions": task_state.get('total_completions', 0) + 1
+        }
+        
+        self.update_task_state(task_id, new_state)
+        return self
+    
+    # === Level & Rank Calculation ===
+    
+    @property
+    def level(self):
+        """Calculate user level based on total XP"""
+        from task_config import get_level_from_xp
+        return get_level_from_xp(self.total_xp)
+    
+    @property
+    def rank_tier(self):
+        """Get current rank tier (1-30, matches level)"""
+        from task_config import get_rank_tier
+        return get_rank_tier(self.total_xp)
+    
+    @property
+    def xp_to_next_level(self):
+        """XP needed to reach next level"""
+        from task_config import get_xp_for_current_level
+        _, xp_needed = get_xp_for_current_level(self.total_xp)
+        return xp_needed
+    
+    @property
+    def xp_in_current_level(self):
+        """XP progress in current level"""
+        from task_config import get_xp_for_current_level
+        xp_in_current, _ = get_xp_for_current_level(self.total_xp)
+        return xp_in_current
+    
+    def get_rank_progress(self):
+        """Get detailed rank progression info"""
+        from task_config import get_xp_to_next_rank
+        current_rank, next_rank, xp_needed = get_xp_to_next_rank(self.total_xp)
+        return {
+            "current_rank": current_rank,
+            "next_rank": next_rank,
+            "xp_to_next_rank": xp_needed,
+            "total_xp": self.total_xp
+        }
     
     def __repr__(self):
         return f'<User {self.username}>'
