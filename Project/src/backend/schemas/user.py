@@ -92,13 +92,52 @@ class UserResponseWithTasks(BaseModel):
 
 # === Leaderboard Entry Schema ===
 class LeaderboardEntry(BaseModel):
-    """Schema for leaderboard entries"""
+    """Schema for a single leaderboard entry"""
+    position: int
+    user_id: int
     username: str
     total_xp: int
-    rank: Optional[int] = None
+    level: int
+    rank_tier: int
+    is_current_user: bool = False
 
     class Config:
         from_attributes = True
+
+
+# === Leaderboard Response Schema ===
+class LeaderboardResponse(BaseModel):
+    """Schema for full leaderboard response"""
+    top_users: list[LeaderboardEntry]
+    current_user_entry: Optional[LeaderboardEntry] = None
+    total_users: int
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "top_users": [
+                    {
+                        "position": 1,
+                        "user_id": 42,
+                        "username": "TopPlayer",
+                        "total_xp": 5000,
+                        "level": 25,
+                        "rank_tier": 25,
+                        "is_current_user": False
+                    }
+                ],
+                "current_user_entry": {
+                    "position": 15,
+                    "user_id": 123,
+                    "username": "CurrentUser",
+                    "total_xp": 1200,
+                    "level": 12,
+                    "rank_tier": 12,
+                    "is_current_user": True
+                },
+                "total_users": 50
+            }
+        }
 
 
 # === Task Completion Request ===
