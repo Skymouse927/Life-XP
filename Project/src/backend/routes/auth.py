@@ -185,6 +185,7 @@ def get_all_users():
             {
                 "user_id": user.user_id,
                 "username": user.username,
+                "max_streak": user.max_streak,
                 "total_xp": user.total_xp,
                 "total_xp_cat_1": user.total_xp_cat_1,
                 "total_xp_cat_2": user.total_xp_cat_2,
@@ -193,7 +194,7 @@ def get_all_users():
                 "total_xp_cat_5": user.total_xp_cat_5,
                 "total_xp_cat_6": user.total_xp_cat_6,
                 "created_at": user.created_at.isoformat() if user.created_at else None,
-                "tasks": get_user_tasks(user)  # Add this line
+                "tasks": get_user_tasks(user)
             }
             for user in users
         ]
