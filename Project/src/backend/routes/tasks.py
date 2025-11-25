@@ -26,6 +26,33 @@ def get_cooldown_remaining(last_completed_str, cooldown_seconds):
     except:
         return 0
 
+def get_current_streak(last_completed_str, stored_streak):
+    """
+    Calculate what the current streak should be based on when task was last completed.
+    If more than 1 day has passed since last completion, streak should be 0 (broken).
+    """
+    if not last_completed_str or stored_streak == 0:
+        return 0
+    
+    try:
+        last_completed = datetime.fromisoformat(last_completed_str.replace('Z', '+00:00'))
+        if last_completed.tzinfo is None:
+            last_completed = last_completed.replace(tzinfo=timezone.utc)
+        
+        now = datetime.now(timezone.utc)
+        last_date = last_completed.date()
+        current_date = now.date()
+        days_diff = (current_date - last_date).days
+        
+        # If completed today or yesterday, streak is still active
+        if days_diff <= 1:
+            return stored_streak
+        else:
+            # More than 1 day has passed - streak is broken
+            return 0
+    except:
+        return 0
+
 @tasks_bp.route('/complete', methods=['POST'])
 def complete_task():
     """Complete a task and award XP"""
@@ -93,6 +120,12 @@ def complete_task():
         # Get updated task state for response
         task_state = user.get_task_state(task_id)
         
+        # Calculate current streak (should be the new streak after completion)
+        current_streak = get_current_streak(
+            task_state.get('last_completed'),
+            task_state.get('streak', 0)
+        )
+        
         # Return success response
         return jsonify({
             "message": "Task completed successfully",
@@ -101,7 +134,7 @@ def complete_task():
                 "id": task_id,
                 "description": task_def['description'],
                 "category": task_def['category'],
-                "streak": task_state.get('streak', 0)
+                "streak": current_streak
             },
             "user": {
                 "total_xp": user.total_xp,
@@ -145,11 +178,17 @@ def list_tasks():
                 task_def['cooldown']
             )
             
+            # Calculate current streak (accounts for expired streaks)
+            current_streak = get_current_streak(
+                task_state.get('last_completed'),
+                task_state.get('streak', 0)
+            )
+            
             tasks.append({
                 **task_def,
                 "total_completions": task_state.get('total_completions', 0),
                 "last_completed": task_state.get('last_completed'),
-                "streak": task_state.get('streak', 0),
+                "streak": current_streak,
                 "cooldown_remaining": cooldown_remaining,
                 "is_available": cooldown_remaining == 0
             })

@@ -80,13 +80,35 @@ class User(Base):
 
     @property
     def max_streak(self):
-        """Calculate the maximum streak across all tasks"""
+        """Calculate the maximum streak across all tasks (only active streaks)"""
+        from datetime import datetime, timezone
+        
         max_streak = 0
+        now = datetime.now(timezone.utc)
+        current_date = now.date()
+        
         for task_id in range(1, 32):
             task_state = self.get_task_state(task_id)
             if task_state:
-                streak = task_state.get('streak', 0)
-                max_streak = max(max_streak, streak)
+                stored_streak = task_state.get('streak', 0)
+                last_completed_str = task_state.get('last_completed')
+                
+                # Only count the streak if it's still active
+                if stored_streak > 0 and last_completed_str:
+                    try:
+                        last_completed = datetime.fromisoformat(last_completed_str.replace('Z', '+00:00'))
+                        if last_completed.tzinfo is None:
+                            last_completed = last_completed.replace(tzinfo=timezone.utc)
+                        
+                        last_date = last_completed.date()
+                        days_diff = (current_date - last_date).days
+                        
+                        # Streak is only active if completed today or yesterday
+                        if days_diff <= 1:
+                            max_streak = max(max_streak, stored_streak)
+                    except:
+                        pass
+        
         return max_streak
 
     def update_task_state(self, task_id: int, new_state: dict):
