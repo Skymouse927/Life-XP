@@ -78,6 +78,17 @@ class User(Base):
             task_state = {}
         return task_state
 
+    @property
+    def max_streak(self):
+        """Calculate the maximum streak across all tasks"""
+        max_streak = 0
+        for task_id in range(1, 32):
+            task_state = self.get_task_state(task_id)
+            if task_state:
+                streak = task_state.get('streak', 0)
+                max_streak = max(max_streak, streak)
+        return max_streak
+
     def update_task_state(self, task_id: int, new_state: dict):
         """Updates the JSON for a specific task."""
         from sqlalchemy.orm.attributes import flag_modified

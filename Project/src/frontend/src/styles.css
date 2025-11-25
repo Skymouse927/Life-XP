@@ -633,10 +633,26 @@ body {
   color: var(--dark-gray);
 }
 
+.user-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+
 .user-xp {
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--primary-green);
+}
+
+.user-streak {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--orange);
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
 }
 
 /* Profile Section */

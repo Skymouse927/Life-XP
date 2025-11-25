@@ -102,7 +102,12 @@ export default function LeaderboardSection() {
               </span>
               <span className="user-level">Level {user.level} • Rank {user.rank_tier}</span>
             </div>
-            <div className="user-xp">{user.total_xp.toLocaleString()} XP</div>
+            <div className="user-stats">
+              <div className="user-xp">{user.total_xp.toLocaleString()} XP</div>
+              {user.max_streak > 0 && (
+                <div className="user-streak">🔥 {user.max_streak}</div>
+              )}
+            </div>
           </div>
         ))}
 
@@ -127,7 +132,12 @@ export default function LeaderboardSection() {
                   Level {current_user_entry.level} • Rank {current_user_entry.rank_tier}
                 </span>
               </div>
-              <div className="user-xp">{current_user_entry.total_xp.toLocaleString()} XP</div>
+              <div className="user-stats">
+                <div className="user-xp">{current_user_entry.total_xp.toLocaleString()} XP</div>
+                {current_user_entry.max_streak > 0 && (
+                  <div className="user-streak">🔥 {current_user_entry.max_streak}</div>
+                )}
+              </div>
             </div>
           </>
         )}
