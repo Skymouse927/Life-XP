@@ -72,36 +72,124 @@ class User(Base):
 
     def get_task_state(self, task_id: int):
         """Returns the JSON for a specific task number."""
-        return getattr(self, f"task_{task_id}", {})
+        task_state = getattr(self, f"task_{task_id}", {})
+        # Ensure we return an empty dict instead of None
+        if task_state is None:
+            task_state = {}
+        return task_state
+
+    @property
+    def max_streak(self):
+        """Calculate the maximum streak across all tasks (only active streaks)"""
+        from datetime import datetime, timezone
+        
+        max_streak = 0
+        now = datetime.now(timezone.utc)
+        current_date = now.date()
+        
+        for task_id in range(1, 32):
+            task_state = self.get_task_state(task_id)
+            if task_state:
+                stored_streak = task_state.get('streak', 0)
+                last_completed_str = task_state.get('last_completed')
+                
+                # Only count the streak if it's still active
+                if stored_streak > 0 and last_completed_str:
+                    try:
+                        last_completed = datetime.fromisoformat(last_completed_str.replace('Z', '+00:00'))
+                        if last_completed.tzinfo is None:
+                            last_completed = last_completed.replace(tzinfo=timezone.utc)
+                        
+                        last_date = last_completed.date()
+                        days_diff = (current_date - last_date).days
+                        
+                        # Streak is only active if completed today or yesterday
+                        if days_diff <= 1:
+                            max_streak = max(max_streak, stored_streak)
+                    except:
+                        pass
+        
+        return max_streak
 
     def update_task_state(self, task_id: int, new_state: dict):
         """Updates the JSON for a specific task."""
+        from sqlalchemy.orm.attributes import flag_modified
         setattr(self, f"task_{task_id}", new_state)
+        # Mark the field as modified so SQLAlchemy knows to update it
+        flag_modified(self, f"task_{task_id}")
     
     def complete_task(self, task_id: int, xp_value: int, category: int):
         """
         Complete a task and award XP.
-        Updates total XP, category XP, and task state.
+        Updates total XP, category XP, and task state with streak tracking.
+        
+        Streak logic:
+        - First completion: streak = 1
+        - Consecutive day completion (after midnight): streak increments
+        - Skip a full day (>48 hours since last completion): streak resets to 1
+        - Same day completion: streak stays the same
+        
         Returns the updated user.
         """
-        from datetime import datetime
+        from datetime import datetime, timezone
         
-        # Update total XP
+        # Update total XP (handle None for tests)
+        if self.total_xp is None:
+            self.total_xp = 0
         self.total_xp += xp_value
         
         # Update category XP
         category_field = f"total_xp_cat_{category}"
         current_cat_xp = getattr(self, category_field, 0)
+        if current_cat_xp is None:
+            current_cat_xp = 0
         setattr(self, category_field, current_cat_xp + xp_value)
         
         # Get current task state or create new one
         task_state = self.get_task_state(task_id)
+        if task_state is None:
+            task_state = {}
         
-        # Update task state with timestamp only (for future feature implementation)
+        # Calculate streak
+        now = datetime.now(timezone.utc)
+        current_streak = task_state.get('streak', 0)
+        last_completed_str = task_state.get('last_completed')
+        
+        if not last_completed_str:
+            # First time completing this task
+            new_streak = 1
+        else:
+            # Parse last completion time
+            last_completed = datetime.fromisoformat(last_completed_str.replace('Z', '+00:00'))
+            if last_completed.tzinfo is None:
+                last_completed = last_completed.replace(tzinfo=timezone.utc)
+            
+            # Calculate time difference
+            time_diff = now - last_completed
+            hours_diff = time_diff.total_seconds() / 3600
+            
+            # Get the dates (midnight to midnight)
+            last_date = last_completed.date()
+            current_date = now.date()
+            days_diff = (current_date - last_date).days
+            
+            if days_diff == 0:
+                # Same day - keep streak the same, but ensure minimum of 1
+                new_streak = max(current_streak, 1)
+            elif days_diff == 1:
+                # Next day - increment streak (or start at 2 if it was 0)
+                new_streak = max(current_streak, 1) + 1
+            else:
+                # Missed a day (2+ days) - reset streak to 1
+                new_streak = 1
+        
+        # Update task state with streak and completion info
         new_state = {
             "id": task_id,
-            "last_completed": datetime.utcnow().isoformat(),
-            "total_completions": task_state.get('total_completions', 0) + 1
+            "last_completed": now.isoformat(),
+            "total_completions": task_state.get('total_completions', 0) + 1,
+            "streak": new_streak,
+            "completed": True
         }
         
         self.update_task_state(task_id, new_state)

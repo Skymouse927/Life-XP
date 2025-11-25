@@ -84,7 +84,11 @@ export default function TasksSection() {
         // Show success message (optional)
         console.log(`Task completed! +${data.xp_awarded} XP`);
       } else {
-        setError(data.error || 'Failed to complete task');
+        if (response.status === 429 && data.cooldown_remaining_formatted) {
+          setError(`Task is on cooldown. Try again in ${data.cooldown_remaining_formatted}`);
+        } else {
+          setError(data.error || 'Failed to complete task');
+        }
       }
     } catch (err) {
       console.error('Error completing task:', err);
@@ -156,27 +160,47 @@ export default function TasksSection() {
             
             {expandedCategories[category] && (
               <div className="task-list">
-                {categoryTasks.map(task => (
-                  <div
-                    key={task.id}
-                    className="task-item"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={false}
-                      onChange={() => handleTaskCheck(task)}
-                      className="task-checkbox"
-                    />
-                    <div className="task-content">
-                      <div className="task-main">
-                        <span className="task-description">{task.description}</span>
-                        <div className="task-inline-stats">
-                          <span className="task-xp-badge">+{task.xp_value} XP</span>
+                {categoryTasks.map(task => {
+                  const isOnCooldown = task.cooldown_remaining > 0;
+                  const formatCooldown = (seconds) => {
+                    const hours = Math.floor(seconds / 3600);
+                    const minutes = Math.floor((seconds % 3600) / 60);
+                    const secs = Math.floor(seconds % 60);
+                    
+                    if (hours > 0) return `${hours}h ${minutes}m`;
+                    if (minutes > 0) return `${minutes}m ${secs}s`;
+                    return `${secs}s`;
+                  };
+                  
+                  return (
+                    <div
+                      key={task.id}
+                      className={`task-item ${isOnCooldown ? 'on-cooldown' : ''}`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={false}
+                        onChange={() => !isOnCooldown && handleTaskCheck(task)}
+                        className="task-checkbox"
+                        disabled={isOnCooldown}
+                      />
+                      <div className="task-content">
+                        <div className="task-main">
+                          <span className="task-description">{task.description}</span>
+                          <div className="task-inline-stats">
+                            <span className="task-xp-badge">+{task.xp_value} XP</span>
+                            {task.streak >= 1 && (
+                              <span className="task-streak-badge">🔥 {task.streak}</span>
+                            )}
+                            {isOnCooldown && (
+                              <span className="task-cooldown-badge">⏱️ {formatCooldown(task.cooldown_remaining)}</span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

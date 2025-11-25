@@ -99,6 +99,7 @@ class LeaderboardEntry(BaseModel):
     total_xp: int
     level: int
     rank_tier: int
+    max_streak: int = 0
     is_current_user: bool = False
 
     class Config:

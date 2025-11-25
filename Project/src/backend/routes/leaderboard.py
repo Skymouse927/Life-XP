@@ -24,16 +24,23 @@ def get_leaderboard():
     db = SessionLocal()
     
     try:
-        # Get all users ordered by total_xp descending
-        all_users = db.query(User).order_by(desc(User.total_xp)).all()
-        total_users = len(all_users)
+        # Get all users
+        all_users = db.query(User).all()
+        
+        # Sort by total_xp descending, then by max_streak descending (tiebreaker)
+        all_users_sorted = sorted(
+            all_users,
+            key=lambda u: (u.total_xp, u.max_streak),
+            reverse=True
+        )
+        total_users = len(all_users_sorted)
         
         # Build top 10 leaderboard entries
         top_users = []
         current_user_entry = None
         current_user_position = None
         
-        for position, user in enumerate(all_users, start=1):
+        for position, user in enumerate(all_users_sorted, start=1):
             entry = LeaderboardEntry(
                 position=position,
                 user_id=user.user_id,
@@ -41,6 +48,7 @@ def get_leaderboard():
                 total_xp=user.total_xp,
                 level=user.level,
                 rank_tier=user.rank_tier,
+                max_streak=user.max_streak,
                 is_current_user=(user.user_id == current_user_id)
             )
             
