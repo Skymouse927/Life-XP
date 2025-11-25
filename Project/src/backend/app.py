@@ -12,7 +12,11 @@ app = Flask(__name__)
 settings = Settings()
 
 # Configure CORS
-CORS(app, supports_credentials=True, origins=[settings.FRONTEND_URL])
+CORS(app, 
+     supports_credentials=True, 
+     origins=[settings.FRONTEND_URL],
+     allow_headers=["Content-Type", "Authorization"],
+     methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
 
 # Secret key for sessions
 app.config['SECRET_KEY'] = settings.SECRET_KEY
@@ -20,8 +24,10 @@ app.config['SECRET_KEY'] = settings.SECRET_KEY
 # Register blueprints
 from routes.auth import auth_bp
 from routes.tasks import tasks_bp
+from routes.leaderboard import leaderboard_bp
 app.register_blueprint(auth_bp, url_prefix='/api/auth')
 app.register_blueprint(tasks_bp, url_prefix='/api/tasks')
+app.register_blueprint(leaderboard_bp, url_prefix='/api/leaderboard')
 
 # Health check endpoint
 @app.route("/api/health", methods=["GET"])

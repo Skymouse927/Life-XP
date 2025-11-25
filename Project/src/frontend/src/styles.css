@@ -540,35 +540,78 @@ body {
 .leaderboard-item:hover {
   border-color: var(--accent-green);
   box-shadow: 0 4px 12px var(--shadow);
-  transform: translateX(4px);
+  transform: translateY(-2px);
+}
+
+/* Top 3 podium styling */
+.leaderboard .leaderboard-item.rank-1 {
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+  border-color: #ffd700;
+  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.leaderboard .leaderboard-item.rank-2 {
+  background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 100%);
+  border-color: #c0c0c0;
+  box-shadow: 0 4px 15px rgba(192, 192, 192, 0.3);
+}
+
+.leaderboard .leaderboard-item.rank-3 {
+  background: linear-gradient(135deg, #cd7f32 0%, #e6a055 100%);
+  border-color: #cd7f32;
+  box-shadow: 0 4px 15px rgba(205, 127, 50, 0.3);
+}
+
+/* Current user highlight */
+.leaderboard .leaderboard-item.current-user {
+  border-color: #4CAF50;
+  border-width: 3px;
+  background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.leaderboard .leaderboard-item.your-position {
+  border-color: #2196F3;
+  border-width: 3px;
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
 }
 
 .rank-badge {
-  width: 45px;
-  height: 45px;
+  width: 35px;
+  height: 35px;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 50%;
+  flex-shrink: 0;
   background: var(--primary-green);
   color: var(--white);
-  border-radius: 50%;
-  font-weight: 700;
-  font-size: 0.95rem;
-  flex-shrink: 0;
 }
 
-.leaderboard-item:first-child .rank-badge {
-  background: linear-gradient(135deg, #ffd700, #ffed4e);
+.leaderboard .rank-1 .rank-badge {
+  width: 35px;
+  height: 60px;
+  font-size: 1.5rem;
+  background: transparent;
   color: #8b6914;
 }
 
-.leaderboard-item:nth-child(2) .rank-badge {
-  background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+.leaderboard .rank-2 .rank-badge {
+  width: 35px;
+  height: 60px;
+  font-size: 1.5rem;
+  background: transparent;
   color: #4a4a4a;
 }
 
-.leaderboard-item:nth-child(3) .rank-badge {
-  background: linear-gradient(135deg, #cd7f32, #e6a96f);
+.leaderboard .rank-3 .rank-badge {
+  width: 35px;
+  height: 60px;
+  font-size: 1.5rem;
+  background: transparent;
   color: #5c3a1f;
 }
 
@@ -587,7 +630,7 @@ body {
 
 .user-level {
   font-size: 0.8rem;
-  color: var(--gray);
+  color: var(--dark-gray);
 }
 
 .user-xp {
@@ -614,6 +657,14 @@ body {
 .profile-rank-badge {
   width: 100px;
   height: 100px;
+  object-fit: contain;
+  flex-shrink: 0;
+  transition: filter 0.3s ease;
+}
+
+.leaderboard-rank-badge{
+  width: 50px;
+  height: 50px;
   object-fit: contain;
   flex-shrink: 0;
   transition: filter 0.3s ease;
@@ -662,6 +713,53 @@ body {
 .profile-rank-badge[data-rank="28"] { animation: glow-gold-strong 3s ease-in-out infinite; }
 .profile-rank-badge[data-rank="29"] { animation: glow-gold-stronger 3s ease-in-out infinite; }
 .profile-rank-badge[data-rank="30"] { animation: glow-gold-legendary 2s ease-in-out infinite; }
+
+
+/* No glow for ranks 1-5 */
+.leaderboard-rank-badge[data-rank="1"],
+.leaderboard-rank-badge[data-rank="2"],
+.leaderboard-rank-badge[data-rank="3"],
+.leaderboard-rank-badge[data-rank="4"],
+.leaderboard-rank-badge[data-rank="5"] {
+  filter: none;
+}
+
+/* Green glow for ranks 6-10 */
+.leaderboard-rank-badge[data-rank="6"] { animation: glow-green-weak 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="7"] { animation: glow-green-medium 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="8"] { animation: glow-green-strong 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="9"] { animation: glow-green-stronger 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="10"] { animation: glow-green-max 3s ease-in-out infinite; }
+
+/* Blue glow for ranks 11-15 */
+.leaderboard-rank-badge[data-rank="11"] { animation: glow-blue-weak 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="12"] { animation: glow-blue-medium 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="13"] { animation: glow-blue-strong 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="14"] { animation: glow-blue-stronger 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="15"] { animation: glow-blue-max 3s ease-in-out infinite; }
+
+/* Purple glow for ranks 16-20 */
+.leaderboard-rank-badge[data-rank="16"] { animation: glow-purple-weak 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="17"] { animation: glow-purple-medium 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="18"] { animation: glow-purple-strong 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="19"] { animation: glow-purple-stronger 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="20"] { animation: glow-purple-max 3s ease-in-out infinite; }
+
+/* Orange glow for ranks 21-25 */
+.leaderboard-rank-badge[data-rank="21"] { animation: glow-orange-weak 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="22"] { animation: glow-orange-medium 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="23"] { animation: glow-orange-strong 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="24"] { animation: glow-orange-stronger 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="25"] { animation: glow-orange-max 3s ease-in-out infinite; }
+
+/* Gold glow for ranks 26-30 */
+.leaderboard-rank-badge[data-rank="26"] { animation: glow-gold-weak 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="27"] { animation: glow-gold-medium 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="28"] { animation: glow-gold-strong 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="29"] { animation: glow-gold-stronger 3s ease-in-out infinite; }
+.leaderboard-rank-badge[data-rank="30"] { animation: glow-gold-legendary 2s ease-in-out infinite; }
+
+
 
 /* Green glow animations (ranks 6-10) */
 @keyframes glow-green-weak {
@@ -973,6 +1071,73 @@ body {
   color: #666;
 }
 
+/* Leaderboard Section - Enhanced Styles */
+.leaderboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.leaderboard-subtitle {
+  color: var(--gray);
+  font-size: 0.9rem;
+  margin-top: -10px;
+  margin-bottom: 1.5rem;
+  font-weight: 400;
+}
+
+.leaderboard-stats-header {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.stat-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: linear-gradient(135deg, var(--primary-green) 0%, var(--light-green) 100%);
+  padding: 0.75rem 1.25rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(46, 125, 50, 0.25);
+  transition: all 0.3s ease;
+}
+
+.stat-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(46, 125, 50, 0.35);
+}
+
+.stat-icon {
+  font-size: 2rem;
+  filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.stat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.stat-number {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .navbar {
@@ -1022,5 +1187,46 @@ body {
   .profile-header {
     flex-direction: column;
     text-align: center;
+  }
+
+  .leaderboard .leaderboard-item {
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .leaderboard .rank-badge {
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+  }
+
+  .leaderboard .user-name {
+    font-size: 0.95rem;
+  }
+
+  .leaderboard .user-xp {
+    font-size: 1rem;
+  }
+
+  .stat-box {
+    padding: 0.75rem 1rem;
+  }
+
+  .stat-icon {
+    font-size: 1.75rem;
+  }
+
+  .stat-number {
+    font-size: 1.25rem;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+  }
+
+  .leaderboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
   }
 }
