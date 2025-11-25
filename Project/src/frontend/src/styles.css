@@ -415,6 +415,24 @@ body {
   color: #f97316;
 }
 
+.task-cooldown-badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #94a3b8;
+  padding: 0.2rem 0.5rem;
+  background: rgba(148, 163, 184, 0.1);
+  border-radius: 8px;
+}
+
+.task-item.on-cooldown {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.task-item.on-cooldown .task-checkbox {
+  cursor: not-allowed;
+}
+
 .task-cooldown {
   font-size: 0.8rem;
   font-weight: 600;

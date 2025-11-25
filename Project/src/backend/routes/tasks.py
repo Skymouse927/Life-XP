@@ -4,9 +4,27 @@ from database import SessionLocal
 from models.user import User
 from schemas.user import TaskCompleteRequest
 from task_config import get_task_definition, TASK_DEFINITIONS
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 tasks_bp = Blueprint('tasks', __name__)
+
+def get_cooldown_remaining(last_completed_str, cooldown_seconds):
+    """Calculate remaining cooldown time in seconds"""
+    if not last_completed_str:
+        return 0
+    
+    try:
+        last_completed = datetime.fromisoformat(last_completed_str.replace('Z', '+00:00'))
+        if last_completed.tzinfo is None:
+            last_completed = last_completed.replace(tzinfo=timezone.utc)
+        
+        now = datetime.now(timezone.utc)
+        time_since_completion = (now - last_completed).total_seconds()
+        remaining = cooldown_seconds - time_since_completion
+        
+        return max(0, remaining)
+    except:
+        return 0
 
 @tasks_bp.route('/complete', methods=['POST'])
 def complete_task():
@@ -34,6 +52,32 @@ def complete_task():
         user = db.query(User).filter(User.user_id == session['user_id']).first()
         if not user:
             return jsonify({"error": "User not found"}), 404
+        
+        # Check cooldown
+        task_state = user.get_task_state(task_id)
+        cooldown_remaining = get_cooldown_remaining(
+            task_state.get('last_completed') if task_state else None,
+            task_def['cooldown']
+        )
+        
+        if cooldown_remaining > 0:
+            hours = int(cooldown_remaining // 3600)
+            minutes = int((cooldown_remaining % 3600) // 60)
+            seconds = int(cooldown_remaining % 60)
+            
+            time_str = ""
+            if hours > 0:
+                time_str = f"{hours}h {minutes}m"
+            elif minutes > 0:
+                time_str = f"{minutes}m {seconds}s"
+            else:
+                time_str = f"{seconds}s"
+            
+            return jsonify({
+                "error": "Task is on cooldown",
+                "cooldown_remaining": cooldown_remaining,
+                "cooldown_remaining_formatted": time_str
+            }), 429  # 429 Too Many Requests
         
         # Complete the task and award XP
         user.complete_task(
@@ -95,11 +139,19 @@ def list_tasks():
             if task_state is None:
                 task_state = {}
             
+            # Calculate cooldown remaining
+            cooldown_remaining = get_cooldown_remaining(
+                task_state.get('last_completed'),
+                task_def['cooldown']
+            )
+            
             tasks.append({
                 **task_def,
                 "total_completions": task_state.get('total_completions', 0),
                 "last_completed": task_state.get('last_completed'),
-                "streak": task_state.get('streak', 0)
+                "streak": task_state.get('streak', 0),
+                "cooldown_remaining": cooldown_remaining,
+                "is_available": cooldown_remaining == 0
             })
         
         return jsonify({

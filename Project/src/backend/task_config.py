@@ -8,7 +8,7 @@ TASK_DEFINITIONS = {
         "description": "Call family",
         "xp_value": 5,
         "category": 1,
-        "cooldown": 86400,  # 24 hours in seconds
+        "cooldown": 86400,  # 24 hours
         "difficulty": "normal"
     },
     2: {
@@ -16,7 +16,7 @@ TASK_DEFINITIONS = {
         "description": "Do something you like doing for 10 minutes",
         "xp_value": 5,
         "category": 1,
-        "cooldown": 86400,
+        "cooldown": 14400,  # 4 hours
         "difficulty": "normal"
     },
     3: {
@@ -24,7 +24,7 @@ TASK_DEFINITIONS = {
         "description": "Meditate for 5 minutes",
         "xp_value": 5,
         "category": 1,
-        "cooldown": 86400,
+        "cooldown": 14400,  # 4 hours
         "difficulty": "normal"
     },
     4: {
@@ -32,7 +32,7 @@ TASK_DEFINITIONS = {
         "description": "Journal 3 sentences",
         "xp_value": 5,
         "category": 1,
-        "cooldown": 86400,
+        "cooldown": 43200,  # 12 hours
         "difficulty": "normal"
     },
     5: {
@@ -40,7 +40,7 @@ TASK_DEFINITIONS = {
         "description": "Sleep 8 hours",
         "xp_value": 10,
         "category": 1,
-        "cooldown": 86400,
+        "cooldown": 86400,  # 24 hours
         "difficulty": "normal"
     },
     
@@ -50,7 +50,7 @@ TASK_DEFINITIONS = {
         "description": "10 Pushups",
         "xp_value": 5,
         "category": 2,
-        "cooldown": 86400,
+        "cooldown": 7200,  # 2 hours
         "difficulty": "normal"
     },
     7: {
@@ -58,7 +58,7 @@ TASK_DEFINITIONS = {
         "description": "5 minute walk",
         "xp_value": 5,
         "category": 2,
-        "cooldown": 86400,
+        "cooldown": 7200,  # 2 hours
         "difficulty": "normal"
     },
     8: {
@@ -66,7 +66,7 @@ TASK_DEFINITIONS = {
         "description": "Go to the gym",
         "xp_value": 20,
         "category": 2,
-        "cooldown": 86400,
+        "cooldown": 43200,  # 12 hours
         "difficulty": "hard"
     },
     9: {
@@ -74,7 +74,7 @@ TASK_DEFINITIONS = {
         "description": "Go on a run",
         "xp_value": 10,
         "category": 2,
-        "cooldown": 86400,
+        "cooldown": 14400,  # 4 hours
         "difficulty": "medium"
     },
     10: {
@@ -82,7 +82,7 @@ TASK_DEFINITIONS = {
         "description": "Play a sport",
         "xp_value": 10,
         "category": 2,
-        "cooldown": 86400,
+        "cooldown": 14400,  # 4 hours
         "difficulty": "medium"
     },
     11: {
@@ -90,7 +90,7 @@ TASK_DEFINITIONS = {
         "description": "Stretch 5 minutes",
         "xp_value": 5,
         "category": 2,
-        "cooldown": 86400,
+        "cooldown": 7200,  # 2 hours
         "difficulty": "normal"
     },
     
@@ -100,7 +100,7 @@ TASK_DEFINITIONS = {
         "description": "Eat a fruit/vegetable",
         "xp_value": 5,
         "category": 3,
-        "cooldown": 86400,
+        "cooldown": 7200,  # 2 hours
         "difficulty": "normal"
     },
     13: {
@@ -108,7 +108,7 @@ TASK_DEFINITIONS = {
         "description": "Eat breakfast",
         "xp_value": 5,
         "category": 3,
-        "cooldown": 86400,
+        "cooldown": 86400,  # 24 hours (once per day)
         "difficulty": "normal"
     },
     14: {
@@ -116,7 +116,7 @@ TASK_DEFINITIONS = {
         "description": "Eat lunch",
         "xp_value": 5,
         "category": 3,
-        "cooldown": 86400,
+        "cooldown": 86400,  # 24 hours (once per day)
         "difficulty": "normal"
     },
     15: {
@@ -124,7 +124,7 @@ TASK_DEFINITIONS = {
         "description": "Eat dinner",
         "xp_value": 5,
         "category": 3,
-        "cooldown": 86400,
+        "cooldown": 86400,  # 24 hours (once per day)
         "difficulty": "normal"
     },
     16: {
@@ -132,7 +132,7 @@ TASK_DEFINITIONS = {
         "description": "Drink water",
         "xp_value": 5,
         "category": 3,
-        "cooldown": 86400,
+        "cooldown": 3600,  # 1 hour
         "difficulty": "normal"
     },
     17: {
@@ -140,7 +140,7 @@ TASK_DEFINITIONS = {
         "description": "No caffeine for a day",
         "xp_value": 15,
         "category": 3,
-        "cooldown": 86400,
+        "cooldown": 86400,  # 24 hours
         "difficulty": "medium"
     },
     
@@ -150,7 +150,7 @@ TASK_DEFINITIONS = {
         "description": "Max social media 60 minutes a day",
         "xp_value": 20,
         "category": 4,
-        "cooldown": 86400,
+        "cooldown": 86400,  # 24 hours
         "difficulty": "hard"
     },
     19: {
@@ -158,7 +158,7 @@ TASK_DEFINITIONS = {
         "description": "Complete an assignment",
         "xp_value": 10,
         "category": 4,
-        "cooldown": 86400,
+        "cooldown": 7200,  # 2 hours
         "difficulty": "medium"
     },
     20: {
@@ -166,7 +166,7 @@ TASK_DEFINITIONS = {
         "description": "Check emails",
         "xp_value": 5,
         "category": 4,
-        "cooldown": 86400,
+        "cooldown": 14400,  # 4 hours
         "difficulty": "normal"
     },
     21: {
@@ -174,7 +174,7 @@ TASK_DEFINITIONS = {
         "description": "Apply to job/internship",
         "xp_value": 30,
         "category": 4,
-        "cooldown": 86400,
+        "cooldown": 86400,  # 24 hours
         "difficulty": "hard"
     },
     22: {
@@ -182,7 +182,7 @@ TASK_DEFINITIONS = {
         "description": "Study/Learn for 1 hour",
         "xp_value": 10,
         "category": 4,
-        "cooldown": 86400,
+        "cooldown": 7200,  # 2 hours
         "difficulty": "medium"
     },
     
@@ -192,7 +192,7 @@ TASK_DEFINITIONS = {
         "description": "Morning skincare",
         "xp_value": 5,
         "category": 5,
-        "cooldown": 86400,
+        "cooldown": 43200,  # 12 hours
         "difficulty": "normal"
     },
     24: {
@@ -200,7 +200,7 @@ TASK_DEFINITIONS = {
         "description": "Night skincare",
         "xp_value": 5,
         "category": 5,
-        "cooldown": 86400,
+        "cooldown": 43200,  # 12 hours
         "difficulty": "normal"
     },
     25: {
@@ -208,7 +208,7 @@ TASK_DEFINITIONS = {
         "description": "Cold shower",
         "xp_value": 30,
         "category": 5,
-        "cooldown": 86400,
+        "cooldown": 43200,  # 12 hours
         "difficulty": "hard"
     },
     26: {
@@ -216,7 +216,7 @@ TASK_DEFINITIONS = {
         "description": "Warm shower",
         "xp_value": 20,
         "category": 5,
-        "cooldown": 86400,
+        "cooldown": 43200,  # 12 hours
         "difficulty": "normal"
     },
     27: {
@@ -224,7 +224,7 @@ TASK_DEFINITIONS = {
         "description": "Do laundry",
         "xp_value": 10,
         "category": 5,
-        "cooldown": 86400,
+        "cooldown": 172800,  # 48 hours (2 days)
         "difficulty": "easy"
     },
     28: {
@@ -232,7 +232,7 @@ TASK_DEFINITIONS = {
         "description": "Brush teeth",
         "xp_value": 5,
         "category": 5,
-        "cooldown": 86400,
+        "cooldown": 14400,  # 4 hours
         "difficulty": "normal"
     },
     29: {
@@ -240,7 +240,7 @@ TASK_DEFINITIONS = {
         "description": "Make bed",
         "xp_value": 5,
         "category": 5,
-        "cooldown": 86400,
+        "cooldown": 86400,  # 24 hours
         "difficulty": "normal"
     },
     
@@ -250,7 +250,7 @@ TASK_DEFINITIONS = {
         "description": "Complement somebody",
         "xp_value": 5,
         "category": 6,
-        "cooldown": 86400,
+        "cooldown": 7200,  # 2 hours
         "difficulty": "normal"
     },
     31: {
@@ -258,7 +258,7 @@ TASK_DEFINITIONS = {
         "description": "Practice language for 10 minutes",
         "xp_value": 10,
         "category": 6,
-        "cooldown": 86400,
+        "cooldown": 7200,  # 2 hours
         "difficulty": "normal"
     },
 }
