@@ -46,6 +46,9 @@ def complete_task():
         db.commit()
         db.refresh(user)
         
+        # Get updated task state for response
+        task_state = user.get_task_state(task_id)
+        
         # Return success response
         return jsonify({
             "message": "Task completed successfully",
@@ -53,7 +56,8 @@ def complete_task():
             "task": {
                 "id": task_id,
                 "description": task_def['description'],
-                "category": task_def['category']
+                "category": task_def['category'],
+                "streak": task_state.get('streak', 0)
             },
             "user": {
                 "total_xp": user.total_xp,
@@ -62,7 +66,7 @@ def complete_task():
                 "xp_in_current_level": user.xp_in_current_level,
                 "xp_to_next_level": user.xp_to_next_level
             },
-            "task_state": user.get_task_state(task_id)
+            "task_state": task_state
         }), 200
         
     except Exception as e:
@@ -88,11 +92,14 @@ def list_tasks():
         tasks = []
         for task_id, task_def in TASK_DEFINITIONS.items():
             task_state = user.get_task_state(task_id)
+            if task_state is None:
+                task_state = {}
             
             tasks.append({
                 **task_def,
                 "total_completions": task_state.get('total_completions', 0),
-                "last_completed": task_state.get('last_completed')
+                "last_completed": task_state.get('last_completed'),
+                "streak": task_state.get('streak', 0)
             })
         
         return jsonify({

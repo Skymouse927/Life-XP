@@ -172,6 +172,9 @@ export default function TasksSection() {
                         <span className="task-description">{task.description}</span>
                         <div className="task-inline-stats">
                           <span className="task-xp-badge">+{task.xp_value} XP</span>
+                          {task.streak >= 1 && (
+                            <span className="task-streak-badge">🔥 {task.streak}</span>
+                          )}
                         </div>
                       </div>
                     </div>
