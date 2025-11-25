@@ -135,3 +135,88 @@
 
 ---
 
+# **Sprint 3 Retrospective (Nov 25, 2025)**
+
+---
+
+### Retrospective Context
+- Team-only retrospective focused on streaks, cooldowns, and leaderboard enhancements.
+- Goal was to make the app more engaging and fair by introducing daily streaks and cooldown mechanics tied into the leaderboard.
+
+---
+
+## What Did We Do Well?
+- Implemented robust backend streak logic that correctly tracks per-task streaks across days using UTC-aware timestamps.
+- Fixed persistence issues so streak and cooldown data reliably save and reload from the database.
+- Successfully integrated streaks into the leaderboard as a tiebreaker, making rankings more competitive and meaningful.
+- Updated the frontend to display streaks and cooldowns clearly (fire and timer badges), improving user feedback and engagement.
+- Added automated tests for streak progression, cooldown enforcement, and leaderboard ordering, increasing confidence in changes.
+
+---
+
+## Why Did We Fail to Complete the Next Task?
+- Debugging time zone edge cases and SQLAlchemy JSON persistence took longer than expected, leaving less time for polish features.
+
+---
+
+## What Could Have Prevented That Failure?
+- Anticipating JSON persistence quirks (e.g., needing `flag_modified`) earlier with a small spike/prototype.
+- Clearly separating “must-have” streak and cooldown behaviours from “nice-to-have” UX enhancements in the sprint plan.
+- Allocating explicit capacity for time-zone and date-boundary testing.
+
+---
+
+## How Can We Improve Our Velocity?
+- Continue to lean on automated tests to quickly validate time-dependent logic (streaks, cooldowns) instead of relying on manual testing.
+- Assign issues beforehand so more members can work simultaneously.
+
+---
+
+## What Can We Improve?
+- Provide better in-app explanations of streak and cooldown rules so users understand why they can or cannot complete a task.
+- Refine the leaderboard UI to highlight key stats (XP, streaks) more prominently and make ranking changes more visible.
+- Update cooldown logic to display the live countdown timer
+
+---
+
+## Sprint 3 Completed Issues
+- **Implemented Leaderboard Feature**
+  - Iterate over all users to update the leaderboard dynamically based on total XP. Store leaderboard positions in the database for frontend display.  
+  - Backend calculates total XP and streaks for all users
+  - Leaderboard data updates in the database correctly
+  - Frontend can fetch updated leaderboard values via API
+  - Users are correctly ranked by XP, with ties broken by streaks
+  - Frontend updates this order.
+- **Correctly Implement Streaks Feature (Backend)**  
+	- Added backend logic to track `last_completed` and `streak` per task.  
+	- Implemented rules for incrementing, resetting, and maintaining streaks based on consecutive days.  
+	- Ensured streaks handle edge cases like midnight boundaries and missed days using UTC-aware datetimes.  
+	- Stored updated streak values in the database and fixed JSON persistence issues.  
+	- Added automated tests for increment, reset, same-day behaviour, and time-zone correctness.
+
+- **Update Streaks Feature on Frontend**  
+	- Updated task UI to display streak values consistently for all tasks using backend data.  
+	- Ensured expired streaks correctly display as 0, while active streaks show their current value.  
+	- Surfaced each user’s `max_streak` on the leaderboard with a clear visual indicator.
+
+- **Implement Task Cooldown**  
+	- Implemented per-task cooldown logic in the backend using timestamps and cooldown durations from `task_config`.  
+	- Prevented repeated XP farming by blocking completions during cooldown and returning clear error messages.  
+	- Exposed cooldown status and remaining time via API so the frontend can disable or mark tasks appropriately.  
+	- Added tests to verify cooldown calculation, enforcement, and expiration.
+
+- **Update Leaderboard with XP and Streaks / Implement Daily Streak Into Leaderboard**  
+	- Updated leaderboard ranking to sort users by total XP, with `max_streak` as the tiebreaker.  
+	- Calculated `max_streak` per user based on active streaks (completed today or yesterday).  
+	- Ensured the frontend fetches and displays updated leaderboard data, including XP, rank tier, and max streak for each player.  
+	- Verified that ranking updates dynamically as users gain XP or extend/break streaks.
+
+
+---
+
+## Team Velocity
+- **5 story points** completed in Sprint 3 (streaks, cooldowns, leaderboard integration).  
+- Velocity increased while tackling more complex, time-dependent features, supported by stronger automated testing. This is primarily due to the due date of the project nearing.
+
+---
+
