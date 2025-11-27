@@ -129,6 +129,11 @@ class User(Base):
         - Skip a full day (>48 hours since last completion): streak resets to 1
         - Same day completion: streak stays the same
         
+        Streak bonuses (awarded once per milestone):
+        - 2 days: +50 XP
+        - 5 days: +100 XP
+        - 10 days: +500 XP
+        
         Returns the updated user.
         """
         from datetime import datetime, timezone
@@ -136,14 +141,15 @@ class User(Base):
         # Update total XP (handle None for tests)
         if self.total_xp is None:
             self.total_xp = 0
-        self.total_xp += xp_value
+        
+        # Track bonus XP awarded
+        bonus_xp = 0
         
         # Update category XP
         category_field = f"total_xp_cat_{category}"
         current_cat_xp = getattr(self, category_field, 0)
         if current_cat_xp is None:
             current_cat_xp = 0
-        setattr(self, category_field, current_cat_xp + xp_value)
         
         # Get current task state or create new one
         task_state = self.get_task_state(task_id)
@@ -183,13 +189,46 @@ class User(Base):
                 # Missed a day (2+ days) - reset streak to 1
                 new_streak = 1
         
+        # Check for streak bonuses (only award once per milestone)
+        bonus_2_claimed = task_state.get('bonus_2_claimed', False)
+        bonus_5_claimed = task_state.get('bonus_5_claimed', False)
+        bonus_10_claimed = task_state.get('bonus_10_claimed', False)
+        
+        # Award bonuses if milestones are reached and not yet claimed
+        if new_streak >= 2 and not bonus_2_claimed:
+            bonus_xp += 50
+            bonus_2_claimed = True
+        
+        if new_streak >= 5 and not bonus_5_claimed:
+            bonus_xp += 100
+            bonus_5_claimed = True
+        
+        if new_streak >= 10 and not bonus_10_claimed:
+            bonus_xp += 500
+            bonus_10_claimed = True
+        
+        # Reset bonus flags if streak was broken (new_streak == 1 and had a previous streak)
+        if new_streak == 1 and current_streak > 1:
+            bonus_2_claimed = False
+            bonus_5_claimed = False
+            bonus_10_claimed = False
+        
+        # Add task XP and bonus XP to total
+        self.total_xp += xp_value + bonus_xp
+        
+        # Add task XP and bonus XP to category
+        setattr(self, category_field, current_cat_xp + xp_value + bonus_xp)
+        
         # Update task state with streak and completion info
         new_state = {
             "id": task_id,
             "last_completed": now.isoformat(),
             "total_completions": task_state.get('total_completions', 0) + 1,
             "streak": new_streak,
-            "completed": True
+            "completed": True,
+            "bonus_2_claimed": bonus_2_claimed,
+            "bonus_5_claimed": bonus_5_claimed,
+            "bonus_10_claimed": bonus_10_claimed
         }
         
         self.update_task_state(task_id, new_state)
