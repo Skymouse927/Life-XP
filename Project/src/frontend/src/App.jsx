@@ -43,7 +43,7 @@ function AppContent() {
       />
 
       <main className="main-content">
-        {activeTab === 'tasks' && <TasksSection />}
+        {activeTab === 'tasks' && <TasksSection activeTab={activeTab} />}
         {activeTab === 'leaderboard' && <LeaderboardSection />}
         {activeTab === 'profile' && <ProfileSection username={user.username} user={user} />}
       </main>

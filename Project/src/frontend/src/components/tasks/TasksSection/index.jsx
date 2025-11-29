@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { useAuth } from "../../../context/AuthContext";
+import TaskItem from "../TaskItem";
+// import ConfirmationModal from "../ConfirmationModal";
 
-export default function TasksSection() {
-  const { user, refreshUser } = useAuth();
-  const [expandedCategories, setExpandedCategories] = useState({});
+export default function TasksSection({ activeTab }) {
   const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [confirmDialog, setConfirmDialog] = useState({ show: false, task: null });
-  const [error, setError] = useState(null);
+  const [completedTasks, setCompletedTasks] = useState({});
+  const [expandedCategories, setExpandedCategories] = useState({});
+  const [showModal, setShowModal] = useState(false);
+  const [selectedTask, setSelectedTask] = useState(null);
 
   const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5050';
 
@@ -20,192 +20,167 @@ export default function TasksSection() {
     6: "Bonus"
   };
 
-  // Fetch tasks on component mount
+  // Fetch tasks on component mount and when tab becomes active
   useEffect(() => {
     fetchTasks();
   }, []);
+
+  useEffect(() => {
+    if (activeTab === 'tasks') {
+      fetchTasks();
+    }
+  }, [activeTab]);
 
   const fetchTasks = async () => {
     try {
       const response = await fetch(`${API_URL}/api/tasks/list`, {
         credentials: 'include',
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        setTasks(data.tasks);
-      } else {
-        setError('Failed to load tasks');
-      }
-    } catch (err) {
-      console.error('Error fetching tasks:', err);
-      setError('Failed to load tasks');
-    } finally {
-      setLoading(false);
+      const data = await response.json();
+      setTasks(data.tasks || []);
+    } catch (error) {
+      console.error("Error fetching tasks:", error);
     }
   };
 
-  const toggleCategory = (category) => {
-    setExpandedCategories(prev => ({
+  const handleTaskCheck = (taskId, description, xp) => {
+    setSelectedTask({ id: taskId, description, xp });
+    setShowModal(true);
+  };
+
+  const confirmTaskCompletion = async () => {
+    try {
+      const response = await fetch(`${API_URL}/api/tasks/complete`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task_id: selectedTask.id }),
+      });
+
+      if (response.ok) {
+        setCompletedTasks({ ...completedTasks, [selectedTask.id]: true });
+        
+        // Re-fetch all tasks to get updated cooldowns and streaks
+        await fetchTasks();
+        
+        // Clear completion animation after 2 seconds
+        setTimeout(() => {
+          setCompletedTasks((prev) => ({ ...prev, [selectedTask.id]: false }));
+        }, 2000);
+      } else {
+        const errorData = await response.json();
+        alert(errorData.error || "Failed to complete task");
+      }
+    } catch (error) {
+      console.error("Error completing task:", error);
+      alert("Failed to complete task");
+    } finally {
+      setShowModal(false);
+      setSelectedTask(null);
+    }
+  };
+
+  const toggleCategory = (categoryId) => {
+    setExpandedCategories((prev) => ({
       ...prev,
-      [category]: !prev[category]
+      [categoryId]: !prev[categoryId],
     }));
   };
 
-  const handleTaskCheck = (task) => {
-    setConfirmDialog({
-      show: true,
-      task: task
-    });
-  };
+  const formatCooldown = (seconds) => {
+    if (seconds <= 0) return "Available";
+    
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = Math.floor(seconds % 60);
 
-  const confirmTask = async () => {
-    const task = confirmDialog.task;
-    setConfirmDialog({ show: false, task: null });
-
-    try {
-      const response = await fetch(`${API_URL}/api/tasks/complete`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({ task_id: task.id }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        // Refresh tasks to get updated state
-        await fetchTasks();
-        // Refresh user data to update XP in profile
-        await refreshUser();
-        
-        // Show success message (optional)
-        console.log(`Task completed! +${data.xp_awarded} XP`);
-      } else {
-        if (response.status === 429 && data.cooldown_remaining_formatted) {
-          setError(`Task is on cooldown. Try again in ${data.cooldown_remaining_formatted}`);
-        } else {
-          setError(data.error || 'Failed to complete task');
-        }
-      }
-    } catch (err) {
-      console.error('Error completing task:', err);
-      setError('Failed to complete task');
+    if (hours > 0) {
+      return `${hours}h ${minutes}m`;
+    } else if (minutes > 0) {
+      return `${minutes}m ${secs}s`;
+    } else {
+      return `${secs}s`;
     }
   };
 
-  const cancelTask = () => {
-    setConfirmDialog({ show: false, task: null });
+  const categories = {
+    1: { name: "Mental Health" },
+    2: { name: "Physical Health" },
+    3: { name: "Nutrition" },
+    4: { name: "Productivity" },
+    5: { name: "Hygiene" },
+    6: { name: "Bonus" },
   };
-
-  // Group tasks by category
-  const tasksByCategory = {};
-  tasks.forEach(task => {
-    const categoryName = CATEGORY_NAMES[task.category];
-    if (!tasksByCategory[categoryName]) {
-      tasksByCategory[categoryName] = [];
-    }
-    tasksByCategory[categoryName].push(task);
-  });
-
-  if (loading) {
-    return (
-      <div className="section">
-        <h2>My Tasks</h2>
-        <p>Loading tasks...</p>
-      </div>
-    );
-  }
 
   return (
     <div className="section">
-      <h2>My Tasks</h2>
-      <p className="tasks-subtitle">Complete daily tasks to earn XP and level up</p>
-      
-      {error && (
-        <div className="error-message">
-          {error}
-          <button onClick={() => setError(null)}>✕</button>
-        </div>
-      )}
-      
-      {confirmDialog.show && confirmDialog.task && (
-        <div className="modal-overlay" onClick={cancelTask}>
+      <h2>Tasks</h2>
+      <p className="tasks-subtitle">Complete tasks to earn XP and level up!</p>
+
+      <div className="categories-container">
+        {Object.entries(categories).map(([categoryId, categoryInfo]) => {
+          const categoryTasks = tasks.filter((t) => t.category === parseInt(categoryId));
+          const isExpanded = expandedCategories[categoryId];
+
+          return (
+            <div key={categoryId} className="category-section">
+              <button
+                className={`category-header ${isExpanded ? "expanded" : ""}`}
+                onClick={() => toggleCategory(categoryId)}
+              >
+                <span className="category-icon">{isExpanded ? "▼" : "▶"}</span>
+                <span className="category-name">{categoryInfo.name}</span>
+                <span className="category-count">{categoryTasks.length} tasks</span>
+              </button>
+
+              {isExpanded && (
+                <div className="task-list">
+                  {categoryTasks.map((task) => (
+                    <TaskItem
+                      key={task.id}
+                      task={task}
+                      completedTasks={completedTasks}
+                      handleTaskCheck={handleTaskCheck}
+                      formatCooldown={formatCooldown}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Temporarily disable modal until we create the component */}
+      {showModal && selectedTask && (
+        <div className="modal-overlay" onClick={() => {
+          setShowModal(false);
+          setSelectedTask(null);
+        }}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <h3>Complete Task?</h3>
-            <p>Are you sure you want to complete "<strong>{confirmDialog.task.description}</strong>" and earn <strong className="modal-xp">+{confirmDialog.task.xp_value} XP</strong>?</p>
+            <p>{selectedTask.description}</p>
+            <p className="modal-xp">+{selectedTask.xp} XP</p>
             <div className="modal-buttons">
-              <button onClick={confirmTask} className="modal-btn modal-btn-confirm">Yes, Complete</button>
-              <button onClick={cancelTask} className="modal-btn modal-btn-cancel">Cancel</button>
+              <button 
+                className="modal-btn modal-btn-cancel"
+                onClick={() => {
+                  setShowModal(false);
+                  setSelectedTask(null);
+                }}
+              >
+                Cancel
+              </button>
+              <button 
+                className="modal-btn modal-btn-confirm"
+                onClick={confirmTaskCompletion}
+              >
+                Complete
+              </button>
             </div>
           </div>
         </div>
       )}
-      
-      <div className="categories-container">
-        {Object.entries(tasksByCategory).map(([category, categoryTasks]) => (
-          <div key={category} className="category-section">
-            <button
-              className={`category-header ${expandedCategories[category] ? 'expanded' : ''}`}
-              onClick={() => toggleCategory(category)}
-            >
-              <span className="category-icon">{expandedCategories[category] ? '▼' : '▶'}</span>
-              <span className="category-name">{category}</span>
-              <span className="category-count">
-                {categoryTasks.reduce((sum, t) => sum + (t.total_completions || 0), 0)} completions
-              </span>
-            </button>
-            
-            {expandedCategories[category] && (
-              <div className="task-list">
-                {categoryTasks.map(task => {
-                  const isOnCooldown = task.cooldown_remaining > 0;
-                  const formatCooldown = (seconds) => {
-                    const hours = Math.floor(seconds / 3600);
-                    const minutes = Math.floor((seconds % 3600) / 60);
-                    const secs = Math.floor(seconds % 60);
-                    
-                    if (hours > 0) return `${hours}h ${minutes}m`;
-                    if (minutes > 0) return `${minutes}m ${secs}s`;
-                    return `${secs}s`;
-                  };
-                  
-                  return (
-                    <div
-                      key={task.id}
-                      className={`task-item ${isOnCooldown ? 'on-cooldown' : ''}`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={false}
-                        onChange={() => !isOnCooldown && handleTaskCheck(task)}
-                        className="task-checkbox"
-                        disabled={isOnCooldown}
-                      />
-                      <div className="task-content">
-                        <div className="task-main">
-                          <span className="task-description">{task.description}</span>
-                          <div className="task-inline-stats">
-                            <span className="task-xp-badge">+{task.xp_value} XP</span>
-                            {task.streak >= 1 && (
-                              <span className="task-streak-badge">🔥 {task.streak}</span>
-                            )}
-                            {isOnCooldown && (
-                              <span className="task-cooldown-badge">⏱️ {formatCooldown(task.cooldown_remaining)}</span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
