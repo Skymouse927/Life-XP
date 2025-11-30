@@ -5,8 +5,10 @@ from models.user import User
 from schemas.user import TaskCompleteRequest
 from task_config import get_task_definition, TASK_DEFINITIONS
 from datetime import datetime, timedelta, timezone
+from logger import getLogger
 
 tasks_bp = Blueprint('tasks', __name__)
+logger = getLogger(__name__)
 
 def get_cooldown_remaining(last_completed_str, cooldown_seconds):
     """Calculate remaining cooldown time in seconds"""
@@ -56,8 +58,11 @@ def get_current_streak(last_completed_str, stored_streak):
 @tasks_bp.route('/complete', methods=['POST'])
 def complete_task():
     """Complete a task and award XP"""
+    logger.info("Task completion attempt")
+    
     # Check authentication
     if 'user_id' not in session:
+        logger.warning("Unauthorized task completion attempt")
         return jsonify({"error": "Unauthorized"}), 401
     
     try:
@@ -80,6 +85,8 @@ def complete_task():
         if not user:
             return jsonify({"error": "User not found"}), 404
         
+        logger.debug(f"User {session['user_id']} attempting to complete task {task_id}")
+        
         # Check cooldown
         task_state = user.get_task_state(task_id)
         cooldown_remaining = get_cooldown_remaining(
@@ -88,6 +95,7 @@ def complete_task():
         )
         
         if cooldown_remaining > 0:
+            logger.warning(f"Task {task_id} completion blocked: {cooldown_remaining}s cooldown remaining")
             hours = int(cooldown_remaining // 3600)
             minutes = int((cooldown_remaining % 3600) // 60)
             seconds = int(cooldown_remaining % 60)
@@ -126,6 +134,8 @@ def complete_task():
             task_state.get('streak', 0)
         )
         
+        logger.info(f"✅ User {user.username} completed task {task_id} ({task_def['description']}), earned {task_def['xp_value']} XP, streak: {current_streak}")
+        
         # Return success response
         return jsonify({
             "message": "Task completed successfully",
@@ -148,6 +158,7 @@ def complete_task():
         
     except Exception as e:
         db.rollback()
+        logger.error(f"Error completing task: {str(e)}", exc_info=True)
         return jsonify({"error": "Failed to complete task", "message": str(e)}), 500
     finally:
         db.close()
@@ -184,11 +195,18 @@ def list_tasks():
                 task_state.get('streak', 0)
             )
             
+            # Calculate XP with streak bonus
+            base_xp = task_def['xp_value']
+            streak_bonus = max(0, current_streak - 1)
+            total_xp_value = base_xp + streak_bonus
+            
             tasks.append({
                 **task_def,
                 "total_completions": task_state.get('total_completions', 0),
                 "last_completed": task_state.get('last_completed'),
                 "streak": current_streak,
+                "streak_bonus": streak_bonus,
+                "total_xp_value": total_xp_value,  # XP including streak bonus
                 "cooldown_remaining": cooldown_remaining,
                 "is_available": cooldown_remaining == 0
             })
