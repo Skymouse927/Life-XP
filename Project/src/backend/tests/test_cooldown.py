@@ -2,7 +2,11 @@
 Test cooldown system
 """
 import sys
-sys.path.insert(0, '/Users/aaronxu/project_team_13/Project/src/backend')
+import os
+
+# Add the backend directory to the path
+backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, backend_dir)
 
 from models.user import User
 from task_config import get_task_definition

@@ -4,6 +4,11 @@ load_dotenv()
 from flask import Flask
 from flask_cors import CORS
 from config import Settings
+from logger import configureLogging, getLogger
+
+# Configure logging first
+configureLogging()
+logger = getLogger(__name__)
 
 # Initialize Flask app
 app = Flask(__name__)
@@ -35,19 +40,22 @@ def health():
     return {"status": "ok"}, 200
 
 # Initialize database on startup (with error handling)
-print("=" * 50)
-print("Initializing database...")
-print("=" * 50)
+logger.info("=" * 50)
+logger.info("Initializing database...")
+logger.info("=" * 50)
 
 with app.app_context():
     try:
         from database import initialize_database
         initialize_database()
+        logger.info("✅ Database initialized successfully!")
         print("✅ Database initialized successfully!")
     except Exception as e:
+        logger.error(f"⚠️  Database connection failed: {e}", exc_info=True)
         print(f"⚠️  Database connection failed: {e}")
         print("⚠️  Server will run without database (auth disabled)")
 
 if __name__ == "__main__":
+    logger.info(f"✅ Server starting on http://localhost:5050")
     print(f"✅ Server running on http://localhost:5050")
     app.run(host="0.0.0.0", port=5050, debug=settings.DEBUG)

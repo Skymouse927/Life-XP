@@ -62,7 +62,12 @@ export default function TaskItem({ task, completedTasks, handleTaskCheck, format
         <div className="task-main">
           <span className="task-description">{task.description}</span>
           <div className="task-inline-stats">
-            <span className="task-xp-badge">+{task.xp_value} XP</span>
+            <span className="task-xp-badge">
+              +{task.total_xp_value || task.xp_value} XP
+              {task.streak_bonus > 0 && (
+                <span className="streak-bonus-indicator"> (+{task.streak_bonus})</span>
+              )}
+            </span>
             {task.streak > 0 && (
               <span className="task-streak-badge">🔥 {task.streak}</span>
             )}

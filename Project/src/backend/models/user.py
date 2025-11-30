@@ -129,10 +129,9 @@ class User(Base):
         - Skip a full day (>48 hours since last completion): streak resets to 1
         - Same day completion: streak stays the same
         
-        Streak bonuses (awarded once per milestone):
-        - 2 days: +50 XP
-        - 5 days: +100 XP
-        - 10 days: +500 XP
+        Streak bonuses:
+        - Base XP + (streak - 1) bonus XP
+        - Example: 5 base XP with 3-day streak = 5 + 2 = 7 XP
         
         Returns the updated user.
         """
@@ -141,9 +140,6 @@ class User(Base):
         # Update total XP (handle None for tests)
         if self.total_xp is None:
             self.total_xp = 0
-        
-        # Track bonus XP awarded
-        bonus_xp = 0
         
         # Update category XP
         category_field = f"total_xp_cat_{category}"
@@ -170,10 +166,6 @@ class User(Base):
             if last_completed.tzinfo is None:
                 last_completed = last_completed.replace(tzinfo=timezone.utc)
             
-            # Calculate time difference
-            time_diff = now - last_completed
-            hours_diff = time_diff.total_seconds() / 3600
-            
             # Get the dates (midnight to midnight)
             last_date = last_completed.date()
             current_date = now.date()
@@ -189,35 +181,16 @@ class User(Base):
                 # Missed a day (2+ days) - reset streak to 1
                 new_streak = 1
         
-        # Check for streak bonuses (only award once per milestone)
-        bonus_2_claimed = task_state.get('bonus_2_claimed', False)
-        bonus_5_claimed = task_state.get('bonus_5_claimed', False)
-        bonus_10_claimed = task_state.get('bonus_10_claimed', False)
+        # Calculate bonus XP: +1 XP for each day of streak after the first
+        # Streak 1: +0 bonus, Streak 2: +1 bonus, Streak 3: +2 bonus, etc.
+        streak_bonus = max(0, new_streak - 1)
+        total_xp_awarded = xp_value + streak_bonus
         
-        # Award bonuses if milestones are reached and not yet claimed
-        if new_streak >= 2 and not bonus_2_claimed:
-            bonus_xp += 50
-            bonus_2_claimed = True
+        # Add task XP and streak bonus to total
+        self.total_xp += total_xp_awarded
         
-        if new_streak >= 5 and not bonus_5_claimed:
-            bonus_xp += 100
-            bonus_5_claimed = True
-        
-        if new_streak >= 10 and not bonus_10_claimed:
-            bonus_xp += 500
-            bonus_10_claimed = True
-        
-        # Reset bonus flags if streak was broken (new_streak == 1 and had a previous streak)
-        if new_streak == 1 and current_streak > 1:
-            bonus_2_claimed = False
-            bonus_5_claimed = False
-            bonus_10_claimed = False
-        
-        # Add task XP and bonus XP to total
-        self.total_xp += xp_value + bonus_xp
-        
-        # Add task XP and bonus XP to category
-        setattr(self, category_field, current_cat_xp + xp_value + bonus_xp)
+        # Add task XP and streak bonus to category
+        setattr(self, category_field, current_cat_xp + total_xp_awarded)
         
         # Update task state with streak and completion info
         new_state = {
@@ -225,10 +198,7 @@ class User(Base):
             "last_completed": now.isoformat(),
             "total_completions": task_state.get('total_completions', 0) + 1,
             "streak": new_streak,
-            "completed": True,
-            "bonus_2_claimed": bonus_2_claimed,
-            "bonus_5_claimed": bonus_5_claimed,
-            "bonus_10_claimed": bonus_10_claimed
+            "completed": True
         }
         
         self.update_task_state(task_id, new_state)
@@ -263,13 +233,11 @@ class User(Base):
         return xp_in_current
     
     def get_rank_progress(self):
-        """Get detailed rank progression info"""
-        from task_config import get_xp_to_next_rank
-        current_rank, next_rank, xp_needed = get_xp_to_next_rank(self.total_xp)
+        """Get detailed rank progression info (simplified)"""
         return {
-            "current_rank": current_rank,
-            "next_rank": next_rank,
-            "xp_to_next_rank": xp_needed,
+            "current_rank": self.rank_tier,
+            "next_rank": min(self.rank_tier + 1, 30),
+            "xp_to_next_rank": self.xp_to_next_level,
             "total_xp": self.total_xp
         }
     

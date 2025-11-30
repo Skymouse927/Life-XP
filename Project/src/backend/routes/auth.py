@@ -4,8 +4,10 @@ from sqlalchemy.exc import IntegrityError
 from database import SessionLocal
 from models.user import User
 from schemas.user import UserCreate, UserLogin, UserResponse
+from logger import getLogger
 
 auth_bp = Blueprint('auth', __name__)
+logger = getLogger(__name__)
 
 def get_db():
     """Get database session"""
@@ -26,10 +28,13 @@ def get_user_tasks(user):
 @auth_bp.route('/signup', methods=['POST'])
 def signup():
     """Create a new user account"""
+    logger.info("Signup attempt initiated")
     try:
         # Validate input with Pydantic
         data = UserCreate(**request.get_json())
+        logger.debug(f"Signup validation passed for username: {data.username}")
     except ValidationError as err:
+        logger.warning(f"Signup validation failed: {err.errors()}")
         return jsonify({"error": "Validation failed", "details": err.errors()}), 400
     
     db = SessionLocal()
@@ -38,6 +43,7 @@ def signup():
         # Check if username exists
         existing_user = db.query(User).filter(User.username == data.username).first()
         if existing_user:
+            logger.warning(f"Signup failed: Username '{data.username}' already exists")
             return jsonify({"error": "Username already exists"}), 409
         
         # Create new user
@@ -70,6 +76,8 @@ def signup():
             total_xp_cat_6=user.total_xp_cat_6
         )
         
+        logger.info(f"✅ User '{user.username}' (ID: {user.user_id}) created successfully")
+        
         return jsonify({
             "message": "User created successfully",
             "user": user_response.model_dump()
@@ -77,9 +85,11 @@ def signup():
         
     except IntegrityError:
         db.rollback()
+        logger.error(f"Database integrity error during signup for '{data.username}'")
         return jsonify({"error": "Username already exists"}), 409
     except Exception as e:
         db.rollback()
+        logger.error(f"Database error during signup: {str(e)}", exc_info=True)
         return jsonify({"error": "Database error", "message": str(e)}), 500
     finally:
         db.close()
@@ -87,9 +97,12 @@ def signup():
 @auth_bp.route('/login', methods=['POST'])
 def login():
     """Authenticate user and create session"""
+    logger.info("Login attempt initiated")
     try:
         data = UserLogin(**request.get_json())
+        logger.debug(f"Login attempt for username: {data.username}")
     except ValidationError as err:
+        logger.warning(f"Login validation failed: {err.errors()}")
         return jsonify({"error": "Validation failed", "details": err.errors()}), 400
     
     db = SessionLocal()
@@ -99,6 +112,7 @@ def login():
         user = db.query(User).filter(User.username == data.username).first()
         
         if not user or not user.check_password(data.password):
+            logger.warning(f"Login failed: Invalid credentials for '{data.username}'")
             return jsonify({"error": "Invalid credentials"}), 401
         
         # Create session
@@ -122,6 +136,8 @@ def login():
             total_xp_cat_6=user.total_xp_cat_6
         )
         
+        logger.info(f"✅ User '{user.username}' (ID: {user.user_id}) logged in successfully")
+        
         return jsonify({
             "message": "Login successful",
             "user": user_response.model_dump()
@@ -133,7 +149,10 @@ def login():
 @auth_bp.route('/logout', methods=['POST'])
 def logout():
     """Clear user session"""
+    user_id = session.get('user_id')
+    username = session.get('username')
     session.clear()
+    logger.info(f"User '{username}' (ID: {user_id}) logged out")
     return jsonify({"message": "Logout successful"}), 200
 
 @auth_bp.route('/me', methods=['GET'])
