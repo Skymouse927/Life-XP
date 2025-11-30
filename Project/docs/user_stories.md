@@ -57,8 +57,4 @@ As a **user**, I want to see a leaderboard sorted by total XP with streaks used 
 As a **user**, I want my `max_streak` shown on the leaderboard so I can compare consistency with others.
 
 ---
-
-## **6. Progress Sharing/Leaderboard**
-**Description:**  
-As a **user**, I want to compare my progress with friends so that I stay motivated through competition.
-As a **user**, I want to see my friends’ so that I can see how they are progressing 
+ 
