@@ -85,10 +85,10 @@ This document describes the primary use cases for the **Life XP** health gamific
 ### Main Flow
 1. User views task list.
 2. User selects a task and clicks **Complete**.
-3. System validates task ownership/date.
-4. System marks task as complete.
-5. System awards XP and updates streak (if first task of day).
-6. UI updates XP bar, streak counter, and task status.
+3. System validates task ownership/date and checks per-task cooldown.
+4. If the task is on cooldown, system returns an informative error including `cooldown_remaining`.
+5. If available, system marks task as complete, updates per-task JSON (`last_completed`, `total_completions`, `streak`, bonus flags), and awards XP (including any streak milestone bonuses).
+6. UI updates XP bar, streak counter, task status, and cooldown display.
 
 ### Inputs
 - Task ID.
@@ -122,6 +122,9 @@ This document describes the primary use cases for the **Life XP** health gamific
 3. System validates task and limits.
 4. System increments count or logs new completion.
 5. XP awarded, UI updated.
+
+### Notes
+- Repeatable tasks are subject to per-task `cooldown` rules defined in `task_config.py`. The frontend receives `is_available` and `cooldown_remaining` per task from `/api/tasks/list` so it can disable the control or show a live timer.
 
 ### Inputs
 - Task ID, repetition command.
@@ -212,8 +215,12 @@ This document describes the primary use cases for the **Life XP** health gamific
 ### Main Flow
 1. User completes first task of the day.
 2. System checks last active date.
-3. System increments or resets streak accordingly.
-4. Updated streak returned to UI.
+3. System applies rules:
+	- Same-day completion: streak unchanged.
+	- Next-day completion: streak increments.
+	- >1 day gap: streak resets to 1.
+4. If streak milestones are reached (2, 5, 10 days), system awards bonus XP and sets milestone flags to avoid double-awarding.
+5. Updated streak and bonus status are returned to the UI.
 
 ### Inputs
 - First task completion event of the day.
@@ -243,7 +250,8 @@ This document describes the primary use cases for the **Life XP** health gamific
 1. User opens **Leaderboard**.
 2. System determines scope (global/friends).
 3. System fetches users sorted by XP.
-4. UI displays ordered list with user highlighted.
+4. System sorts users primarily by `total_xp` (desc) and uses `max_streak` (desc) as a tiebreaker; API returns top users and the current user's entry when outside the top set.
+5. UI displays ordered list with user highlighted, showing `total_xp`, `level`, `rank_tier`, and `max_streak`.
 
 ### Inputs
 - Leaderboard request, optional filters.

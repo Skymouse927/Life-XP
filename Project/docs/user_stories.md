@@ -39,6 +39,25 @@ As a **user**, I want my daily activity streaks tracked so that I’m motivated 
 
 ---
 
+## **6. Cooldowns & Repeatability**
+**Description:**  
+As a **user**, I want the app to prevent repeated XP farming by enforcing cooldowns on tasks, and I want repeatable tasks to be logged correctly so that I can track multiple actions (e.g., hydration) per day.
+
+---
+
+## **7. Streak Bonuses & Milestones**
+**Description:**  
+As a **user**, I want streak milestones to grant bonus XP (e.g., 2, 5, 10 day bonuses) so that maintaining longer streaks feels more rewarding.
+
+---
+
+## **8. Leaderboard & Ranking**
+**Description:**  
+As a **user**, I want to see a leaderboard sorted by total XP with streaks used as a tiebreaker so that competitive standing reflects both activity and consistency.  
+As a **user**, I want my `max_streak` shown on the leaderboard so I can compare consistency with others.
+
+---
+
 ## **6. Progress Sharing/Leaderboard**
 **Description:**  
 As a **user**, I want to compare my progress with friends so that I stay motivated through competition.
