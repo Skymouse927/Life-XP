@@ -11,7 +11,7 @@ This short guide helps you use Life XP to track healthy habits, earn points, bui
 - Use **Leaderboard** to see how you compare with others.
  - Use **Leaderboard** to see how you compare with others.
 
-![Login screen](images/image1.svg)
+<img src="images/login.png" alt="Login screen" width="800" />
 ---
 
 ## Doing Tasks
@@ -21,7 +21,7 @@ This short guide helps you use Life XP to track healthy habits, earn points, bui
 - If a Task is temporarily unavailable, the app will show how long until you can complete it again.
  - If a Task is temporarily unavailable, the app will show how long until you can complete it again.
 
-![Tasks page](images/image2.svg)
+<img src="images/Tasks.png" alt="Tasks page" width="800" />
 ---
 
 ## Points & Level
@@ -30,7 +30,7 @@ This short guide helps you use Life XP to track healthy habits, earn points, bui
 - Your level rises as you gain XP; your profile displays current level and progress toward the next level.
  - Your level rises as you gain XP; your profile displays current level and progress toward the next level.
 
-![Profile progress](images/image3.svg)
+<img src="images/profile.png" alt="Profile progress" width="800" />
 ---
 
 ## Streaks — keep the momentum
@@ -47,7 +47,7 @@ This short guide helps you use Life XP to track healthy habits, earn points, bui
 - Consistent streaks also help when users have similar points.
  - Consistent streaks also help when users have similar points.
 
-![Leaderboard](images/image4.svg)
+<img src="images/leaderboard.png" alt="Leaderboard" width="800" />
 ---
 
 ## Troubleshooting (quick)
@@ -86,8 +86,8 @@ This manual explains how Life XP works from a user's perspective and how to use 
 - **Repeatable tasks:** A few tasks can be repeated in a day but still respect cooldown limits; the UI indicates availability.
 
 UI indicators to watch:
-- XP badge: `+{xp} XP` — how much XP you'll get for completing the task.
-- Streak badge: `🔥 {streak}` — current consecutive-day streak for that specific task.
+- XP badge: — how much XP you'll get for completing the task.
+- Streak badge: `🔥` — current consecutive-day streak for that specific task.
 - Cooldown/availability — a countdown or disabled control when a task is not currently available.
 
 ---
