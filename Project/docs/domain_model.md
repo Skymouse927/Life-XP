@@ -51,13 +51,16 @@ Represents a single user account in the system.
 **Per-task state (JSON columns):**
 Each task has its own JSON column storing per-user state:
 - `task_1` … `task_31: JSON`
-
-Current JSON structure stored per task:
+Current JSON structure stored per task (runtime shape):
 - `id: int` – Task ID.
-- `last_completed: str` – ISO timestamp of last completion.
+- `last_completed: str` – ISO timestamp of last completion (UTC).
 - `total_completions: int` – How many times the user has completed this task.
+- `streak: int` – Current consecutive-day streak for this task.
+- `bonus_2_claimed: bool` – Whether the 2-day bonus was claimed.
+- `bonus_5_claimed: bool` – Whether the 5-day bonus was claimed.
+- `bonus_10_claimed: bool` – Whether the 10-day bonus was claimed.
 
-> Note: The JSON shape is intentionally simple (no cooldown/streak logic enforced in the backend) but can be extended in future.
+> Note: The backend persists streak and bonus flags in per-task JSON and uses `flag_modified` to ensure SQLAlchemy writes updates to JSON columns. Cooldown enforcement is calculated at the API layer using `last_completed` and the `cooldown` value from `task_config.py`.
 
 **Domain methods:**
 
@@ -133,11 +136,22 @@ Each task entry has:
 
 ---
 
+### 2.3.1 Streaks & Cooldowns (Implemented)
+
+- `streak` is tracked per-task and stored in the user's JSON task state. The backend updates streaks on `complete_task` using UTC-aware timestamps and rules:
+  - Same-day completions do not increment the streak.
+  - A completion on the next day increments the streak.
+  - Missing more than one day resets the streak to 1.
+
+- Cooldowns are defined per-task in `TASK_DEFINITIONS` and enforced in `routes/tasks.py` via `get_cooldown_remaining`. The API returns `cooldown_remaining` and a formatted representation so the frontend can disable or mark tasks accordingly.
+
+---
+
 ### 2.3 XP, Level, and Rank Model
 
 The progression model is defined in `task_config.py` with helper functions used by the `User` entity.
 
-#### 2.3.1 Level XP Curve
+#### 2.3.2 Level XP Curve
 
 - `get_xp_for_level(level: int) -> int`  
   Returns the **total XP required** to *reach* a given level.
@@ -155,6 +169,13 @@ The progression model is defined in `task_config.py` with helper functions used 
 
 - `get_level_from_xp(total_xp: int) -> int`  
   Computes the current level from total XP by walking the XP curve up to level 30.
+
+---
+
+### 2.3.3 Rank & Leaderboard
+
+- `max_streak` (computed property) returns the largest active streak across all tasks (active = completed today or yesterday) and is used as a leaderboard tiebreaker.
+- The leaderboard API sorts users by `total_xp` descending and uses `max_streak` as a tiebreaker to make rankings reflect both XP and consistency.
 
 - `get_xp_for_current_level(total_xp: int) -> tuple[int, int]`  
   Returns:

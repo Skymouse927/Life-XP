@@ -220,3 +220,78 @@
 
 ---
 
+# **Sprint 4 Retrospective (Dec 2, 2025)**
+
+---
+
+### Retrospective Context
+- Team-only retrospective focused on polishing streaks, cooldowns, and leaderboard integration after initial implementations.  
+- Goal for Sprint 4: surface streaks on the frontend, ensure backend streak and cooldown logic is correct and robust, and reflect daily streaks on the leaderboard.
+
+---
+
+## What Did We Do Well?
+- Updated the frontend task UI to consistently display streak values and cooldown state, including availability flags so users get immediate feedback.
+- Correctly implemented and hardened backend streak logic (UTC-aware timestamps, daily boundary handling) so streaks increment/reset as intended.
+- Implemented per-task cooldown enforcement using durations from `task_config.py` and exposed remaining cooldown to the API for frontend display.
+- Integrated streak information into the leaderboard: users are ordered by total XP and ties are resolved using `max_streak`, and the API returns the current user’s position when outside the top 10.
+- Added unit tests and API checks for cooldown calculation, streak increment/reset behaviour, and leaderboard ordering to reduce regressions.
+
+---
+
+## Why Did We Fail to Complete the Next Task?
+- Polishing and edge-case debugging (time zones, ISO timestamp parsing, JSON persistence semantics) consumed more time than planned.
+- Frontend UX polish (live countdowns, explanatory text) remained lower priority while stabilizing backend behaviour.
+
+---
+
+## What Could Have Prevented That Failure?
+- Running a short spike earlier to validate JSON field persistence (e.g., `flag_modified`) and timezone handling would have reduced debugging time.
+- Clearer acceptance criteria separating “behavioural correctness” (must-have) from “UX polish” (nice-to-have) would make scheduling easier.
+- Adding a small set of targeted date-boundary tests earlier could have caught timezone/date edge cases faster.
+
+---
+
+## How Can We Improve Our Velocity?
+- Continue writing focused, time-dependent unit tests (streaks/cooldowns) so changes are verifiable automatically.
+- Split each story into backend, frontend, and test subtasks to allow parallel work and reduce handoffs.
+- Reserve a short “stability” window mid-sprint for integration and edge-case debugging.
+
+---
+
+## What Can We Improve?
+- Provide clearer API docs for task responses: include `streak`, `last_completed`, `cooldown_remaining`, and `is_available` so frontends can depend on a stable contract.
+- Add in-app microcopy explaining streak rules (when streaks increment vs break) and why a task may be on cooldown.
+- Add a live countdown or disabled state on the frontend for tasks on cooldown to reduce confusion.
+- Maintain a small spike checklist for date/time/JSON persistence issues when adding time-based features.
+
+---
+
+## Sprint 4 Completed Issues
+- **Update Streaks Feature on Frontend**  
+	- Task list shows current streak for each task, `is_available` state, and cooldown remaining where applicable.  
+	- Visual indicators added (streak badge / timer) to make the state obvious to users.
+
+- **Correctly Implement Streaks Feature (Backend)**  
+	- Streaks stored per-task in user JSON fields and updated using UTC-aware ISO timestamps.  
+	- Rules enforced: same-day completions do not increment; next-day increments streak; >1 day gap resets to 1.  
+	- Bonus XP awarded at milestones (2, 5, 10 days) and flags persisted so bonuses are not double-awarded.  
+	- JSON persistence handled via `flag_modified` to ensure SQLAlchemy writes JSON column updates reliably.
+
+- **Implement Task Cooldown**  
+	- Cooldown durations taken from `task_config.py`; backend calculates remaining cooldown via `get_cooldown_remaining`.  
+	- Backend returns `cooldown_remaining` (seconds) and a formatted string; returns `429` with a clear message if a task is attempted on cooldown.  
+	- Frontend consumes cooldown info and disables or marks tasks until cooldown expires.
+
+- **Update Leaderboard with XP and Streaks / Implement Daily Streak onto Leaderboard**  
+	- Leaderboard sorts users by `total_xp` and uses `max_streak` as a tiebreaker; top 10 returned and the current user included if outside top 10.  
+	- `max_streak` is calculated by checking active streaks (completed today or yesterday) across tasks.  
+	- Leaderboard entries now include `total_xp`, `level`, `rank_tier`, and `max_streak` for transparency.
+
+---
+
+## Team Velocity
+- **5 story points** completed in Sprint 4 (streaks, cooldowns, frontend updates, leaderboard polishing).  
+- Progress improved thanks to clearer domain logic and targeted tests; remaining UX polish is small but visible.
+
+
