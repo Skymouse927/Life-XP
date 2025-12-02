@@ -1,19 +1,19 @@
-# 🎮 LifeXP - Gamify Your Daily Life
+# LifeXP - Gamify Your Daily Life
 
 **LifeXP** is a gamification platform that transforms your daily tasks into an RPG-style experience. Complete tasks, earn XP, build streaks, level up, and compete on the leaderboard!
 
 ## ✨ Features
 
-- 🎯 **Task System**: 31 different tasks across 6 categories (Mental Health, Physical Health, Nutrition, Productivity, Hygiene, Bonus)
-- 🔥 **Streak Tracking**: Build daily streaks for bonus XP rewards
-- ⏱️ **Cooldown System**: Tasks have cooldowns to prevent spam (ranging from 1 hour to 24 hours)
-- 📊 **XP & Leveling**: Earn XP to level up through 30 ranks
-- 🏆 **Leaderboard**: Compete with other users globally
-- 📈 **Profile Stats**: Track your progress across all categories
+- **Task System**: 31 different tasks across 6 categories (Mental Health, Physical Health, Nutrition, Productivity, Hygiene, Bonus)
+- **Streak Tracking**: Build daily streaks for bonus XP rewards
+- **Cooldown System**: Tasks have cooldowns to prevent spam (ranging from 1 hour to 24 hours)
+- **XP & Leveling**: Earn XP to level up through 30 ranks
+- **Leaderboard**: Compete with other users globally
+- **Profile Stats**: Track your progress across all categories
 
 ---
 
-## 📁 Repository Layout
+## Repository Layout
 
 ```
 Project/
@@ -49,7 +49,7 @@ Project/
 
 ---
 
-## 🔧 Environment Variables (.env)
+## Environment Variables (.env)
 
 Create a file named **`.env`** in the **Project root directory** (same level as `src/` and `build/`) with the following configuration:
 
@@ -59,9 +59,7 @@ Create a file named **`.env`** in the **Project root directory** (same level as 
 FLASK_ENV=development
 FLASK_DEBUG=1
 
-# Secret key for session management and security
-# IMPORTANT: Use a strong, random string in production
-# You can generate one with: python -c "import secrets; print(secrets.token_hex(32))"
+# Secret key (on the insta gc)
 SECRET_KEY=<your-secret-key-here>
 
 # Tells Flask where to find the application entry point
@@ -77,15 +75,14 @@ FRONTEND_URL=http://localhost:5173
 # ===== MySQL Database Configuration =====
 # University shared database connection
 DB_HOST=riku.shoshin.uwaterloo.ca
-DB_USER=a24rajpu                    # Your university username
-DB_PASSWORD=<your-db-password>      # Get from Google Classroom
-DB_NAME=<your-database-name>        # Your assigned database name
+DB_USER=a24rajpu                    
+DB_PASSWORD=<your-db-password>      
+DB_NAME=SE101_Team_13
 ```
 
 ### 📝 Notes on Environment Variables:
 
 - **SECRET_KEY**: Required for Flask session security. Never commit this to Git!
-- **Database Credentials**: Available on Google Classroom. Contact your team if you need access.
 - **Port 5050**: The backend runs on port 5050 (not 5000) to avoid conflicts with other services.
 - **CORS URLs**: These allow the frontend and backend to communicate during development.
 
@@ -118,8 +115,8 @@ source .venv/bin/activate
 Install dependencies:
 
 ```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python3 -m pip install --upgrade pip
+python3 -m pip install -r requirements.txt
 ```
 
 ### 2️⃣ Run the Flask Server
@@ -131,7 +128,7 @@ python -m pip install -r requirements.txt
 cd ../..  # if you're still in src/backend
 
 # Run the Flask app
-python -m src.backend.app
+python3 -m src.backend.app
 ```
 
 Alternatively, you can use:
@@ -342,6 +339,4 @@ pytest -n auto
 
 ## 👥 Team
 
-**Project Team 13** - SE101 Fall 2025
-
-For questions or issues, contact your team members or refer to the project documentation in the `docs/` directory.
+**Project Team 13** - SE101 Fall 2025 (Aaron, Abbas, Abdullah, Sam, Nirvan)
