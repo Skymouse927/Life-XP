@@ -225,73 +225,91 @@
 ---
 
 ### Retrospective Context
-- Team-only retrospective focused on polishing streaks, cooldowns, and leaderboard integration after initial implementations.  
-- Goal for Sprint 4: surface streaks on the frontend, ensure backend streak and cooldown logic is correct and robust, and reflect daily streaks on the leaderboard.
+- Team-only retrospective focused on testing, quality, and documentation for final delivery.  
+- Goal for Sprint 4: build a comprehensive automated test suite (unit, regression, integration) and finalize written documentation for the project.
 
 ---
 
 ## What Did We Do Well?
-- Updated the frontend task UI to consistently display streak values and cooldown state, including availability flags so users get immediate feedback.
-- Correctly implemented and hardened backend streak logic (UTC-aware timestamps, daily boundary handling) so streaks increment/reset as intended.
-- Implemented per-task cooldown enforcement using durations from `task_config.py` and exposed remaining cooldown to the API for frontend display.
-- Integrated streak information into the leaderboard: users are ordered by total XP and ties are resolved using `max_streak`, and the API returns the current user’s position when outside the top 10.
-- Added unit tests and API checks for cooldown calculation, streak increment/reset behaviour, and leaderboard ordering to reduce regressions.
+- Implemented unit tests for core backend logic (XP, streaks, cooldowns, leaderboard) and key frontend components (task interactions, XP bar, streak display).
+- Added regression tests around major flows (task completion, XP updates, streak tracking, leaderboard updates) to ensure new changes didn’t break existing behaviour.
+- Built integration tests that exercise full workflows end-to-end via API/UI, including streak updates, cooldown behaviour, and leaderboard refreshes.
+- Created a clear test plan and test report describing scope, strategies, executed tests, and final coverage numbers, making evaluation and maintenance easier.
+- Updated all core markdown documentation (sprint retrospectives, user stories, domain model, use cases) to match the final implementation.
+- Closed out the final documentation and readability issues (user manual/README and readability pass), ensuring the codebase and docs are in a “handoff-ready” state.
 
 ---
 
 ## Why Did We Fail to Complete the Next Task?
-- Polishing and edge-case debugging (time zones, ISO timestamp parsing, JSON persistence semantics) consumed more time than planned.
-- Frontend UX polish (live countdowns, explanatory text) remained lower priority while stabilizing backend behaviour.
+- The remaining potential work was mostly stretch / polish (extra refactors, more screenshots, and deeper manual examples) beyond the core acceptance criteria for the project.
+- Writing and stabilizing integration tests across backend and frontend took longer than expected due to environment configuration and data setup, limiting time for additional stretch polish.
 
 ---
 
 ## What Could Have Prevented That Failure?
-- Running a short spike earlier to validate JSON field persistence (e.g., `flag_modified`) and timezone handling would have reduced debugging time.
-- Clearer acceptance criteria separating “behavioural correctness” (must-have) from “UX polish” (nice-to-have) would make scheduling easier.
-- Adding a small set of targeted date-boundary tests earlier could have caught timezone/date edge cases faster.
+- Starting the readability and user manual work earlier in parallel with feature development.
+- Introducing integration test scaffolding in an earlier sprint so Sprint 4 could focus more on expanding coverage instead of setup.
+- Timeboxing documentation polish work and explicitly scheduling a pass for naming, comments, and cleanup.
 
 ---
 
 ## How Can We Improve Our Velocity?
-- Continue writing focused, time-dependent unit tests (streaks/cooldowns) so changes are verifiable automatically.
-- Split each story into backend, frontend, and test subtasks to allow parallel work and reduce handoffs.
-- Reserve a short “stability” window mid-sprint for integration and edge-case debugging.
+- Keep test utilities and fixtures well-organized so adding new unit/regression tests is fast.
+- Standardize patterns for writing API and UI tests so new flows can reuse existing helpers.
+- Treat documentation updates as incremental tasks within each story instead of deferring them to the end.
 
 ---
 
 ## What Can We Improve?
-- Provide clearer API docs for task responses: include `streak`, `last_completed`, `cooldown_remaining`, and `is_available` so frontends can depend on a stable contract.
-- Add in-app microcopy explaining streak rules (when streaks increment vs break) and why a task may be on cooldown.
-- Add a live countdown or disabled state on the frontend for tasks on cooldown to reduce confusion.
-- Maintain a small spike checklist for date/time/JSON persistence issues when adding time-based features.
+- Increase code comments and consistent naming in both backend and frontend to make onboarding easier for new contributors.
+- Expand the user manual and README with more screenshots and concrete user scenarios.
+- Integrate automated tests into a simple CI pipeline so the full suite runs on every push/merge, not just locally.
 
 ---
 
 ## Sprint 4 Completed Issues
-- **Update Streaks Feature on Frontend**  
-	- Task list shows current streak for each task, `is_available` state, and cooldown remaining where applicable.  
-	- Visual indicators added (streak badge / timer) to make the state obvious to users.
+- **Implement Unit Tests**  
+	- Wrote unit tests for core backend logic: XP calculation, streak progression/reset, cooldown enforcement, and leaderboard ordering.  
+	- Added unit tests for key frontend components: task completion buttons, XP bar updates, and streak display logic.  
+	- Ensured the unit test suite runs cleanly with no failures and contributes toward the ≥70% coverage goal.
 
-- **Correctly Implement Streaks Feature (Backend)**  
-	- Streaks stored per-task in user JSON fields and updated using UTC-aware ISO timestamps.  
-	- Rules enforced: same-day completions do not increment; next-day increments streak; >1 day gap resets to 1.  
-	- Bonus XP awarded at milestones (2, 5, 10 days) and flags persisted so bonuses are not double-awarded.  
-	- JSON persistence handled via `flag_modified` to ensure SQLAlchemy writes JSON column updates reliably.
+- **Implement Regression Tests**  
+	- Created regression tests covering major features: task completion, XP updates, streak tracking, cooldown checks, and leaderboard updates.  
+	- Verified previously working behaviours continue to function after new sprint changes.  
+	- Integrated regression tests into the regular test workflow so they are run alongside unit tests.
 
-- **Implement Task Cooldown**  
-	- Cooldown durations taken from `task_config.py`; backend calculates remaining cooldown via `get_cooldown_remaining`.  
-	- Backend returns `cooldown_remaining` (seconds) and a formatted string; returns `429` with a clear message if a task is attempted on cooldown.  
-	- Frontend consumes cooldown info and disables or marks tasks until cooldown expires.
+- **Implement Integration Tests**  
+	- Implemented integration tests simulating real user flows: completing tasks, observing XP and streak changes, hitting cooldown limits, and seeing leaderboard updates.  
+	- Used API/UI-level tests to validate that backend and frontend pieces work together as expected.  
+	- Integration suite runs without errors and serves as a final safety net before release.
 
-- **Update Leaderboard with XP and Streaks / Implement Daily Streak onto Leaderboard**  
-	- Leaderboard sorts users by `total_xp` and uses `max_streak` as a tiebreaker; top 10 returned and the current user included if outside top 10.  
-	- `max_streak` is calculated by checking active streaks (completed today or yesterday) across tasks.  
-	- Leaderboard entries now include `total_xp`, `level`, `rank_tier`, and `max_streak` for transparency.
+- **Create Test Plan and Test Report**  
+	- Authored a test plan documenting scope, test types (unit, regression, integration), tools, and coverage targets.  
+	- Produced a test report summarizing executed tests, results, any failures found/fixed, and overall coverage percentage.  
+	- Added both documents to the repository in the final deliverables folder.
+
+- **Update Markdown Documentation Files**  
+	- Updated `docs/sprint_retrospectives.md` with the final Sprint 4 reflection.  
+	- Revised `docs/user_stories.md` to reflect the final set of implemented user stories.  
+	- Updated `docs/domain_model.md` with the final domain model and explanation.  
+	- Updated `docs/use_cases.md` with the finalized use case flows.  
+	- Cleaned and standardized markdown formatting across key documentation files.
+
+- **Improve Code Readability Across Project**  
+	- Reviewed key backend and frontend files for readability and consistency.  
+	- Added or refined comments explaining non-obvious logic, functions, components, and models.  
+	- Removed unused imports, dead code, and stray console logs where found.  
+	- Improved naming consistency for important symbols to better reflect their responsibilities.
+
+- **Write User Manual & Build README**  
+	- Updated the user manual to reflect final app behaviour and UI flows, including tasks, XP, streaks, cooldowns, and leaderboard.  
+	- Added or refreshed screenshots to match the final UI.  
+	- Ensured the main README describes how to set up, run, and use the app, serving as the primary entry point for new users.
 
 ---
 
 ## Team Velocity
-- **5 story points** completed in Sprint 4 (streaks, cooldowns, frontend updates, leaderboard polishing).  
-- Progress improved thanks to clearer domain logic and targeted tests; remaining UX polish is small but visible.
+- **7 story points** completed in Sprint 4 (testing, QA, and documentation).  
+- The team shifted focus from feature implementation to quality and completeness, improving confidence in the final deliverable.
 
 
