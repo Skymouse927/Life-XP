@@ -11,36 +11,68 @@ tasks_bp = Blueprint('tasks', __name__)
 logger = getLogger(__name__)
 
 def get_cooldown_remaining(last_completed_str, cooldown_seconds):
-    """Calculate remaining cooldown time in seconds"""
+    """
+    Calculate remaining cooldown time in seconds.
+    
+    Cooldowns prevent users from spamming the same task repeatedly.
+    Each task has a cooldown period (e.g., 1 hour, 6 hours, 24 hours).
+    
+    Args:
+        last_completed_str (str): ISO format timestamp of last completion
+        cooldown_seconds (int): Cooldown duration in seconds
+    
+    Returns:
+        int: Remaining cooldown time in seconds, or 0 if cooldown has expired
+    """
     if not last_completed_str:
         return 0
     
     try:
+        # Parse the ISO timestamp and ensure it's timezone-aware
         last_completed = datetime.fromisoformat(last_completed_str.replace('Z', '+00:00'))
         if last_completed.tzinfo is None:
             last_completed = last_completed.replace(tzinfo=timezone.utc)
         
+        # Calculate how much time has passed since completion
         now = datetime.now(timezone.utc)
         time_since_completion = (now - last_completed).total_seconds()
         remaining = cooldown_seconds - time_since_completion
         
+        # Return remaining time, or 0 if cooldown has expired
         return max(0, remaining)
     except:
+        # If there's any error parsing the timestamp, assume no cooldown
         return 0
 
 def get_current_streak(last_completed_str, stored_streak):
     """
     Calculate what the current streak should be based on when task was last completed.
-    If more than 1 day has passed since last completion, streak should be 0 (broken).
+    
+    This function validates whether a streak is still active or has expired.
+    A streak expires if more than 1 day has passed since the last completion.
+    
+    Streak validity rules:
+    - Completed today (0 days ago): Streak is active
+    - Completed yesterday (1 day ago): Streak is active
+    - Completed 2+ days ago: Streak is broken (expired)
+    
+    Args:
+        last_completed_str (str): ISO format timestamp of last completion
+        stored_streak (int): The streak value stored in the database
+    
+    Returns:
+        int: Current active streak, or 0 if the streak has expired
     """
     if not last_completed_str or stored_streak == 0:
         return 0
     
     try:
+        # Parse the ISO timestamp
         last_completed = datetime.fromisoformat(last_completed_str.replace('Z', '+00:00'))
         if last_completed.tzinfo is None:
             last_completed = last_completed.replace(tzinfo=timezone.utc)
         
+        # Compare calendar dates (not timestamps)
         now = datetime.now(timezone.utc)
         last_date = last_completed.date()
         current_date = now.date()
@@ -53,11 +85,30 @@ def get_current_streak(last_completed_str, stored_streak):
             # More than 1 day has passed - streak is broken
             return 0
     except:
+        # If there's any error, assume streak is broken
         return 0
 
 @tasks_bp.route('/complete', methods=['POST'])
 def complete_task():
-    """Complete a task and award XP"""
+    """
+    Complete a task and award XP.
+    
+    This endpoint handles the entire task completion flow:
+    1. Validates user authentication
+    2. Validates the task ID
+    3. Checks if the task is on cooldown
+    4. Awards XP with streak bonuses
+    5. Updates task state (streak, completion count, timestamp)
+    
+    Request body:
+        {"task_id": int}  # Task ID from 1-31
+    
+    Returns:
+        200: Task completed successfully with XP and streak info
+        401: User not authenticated
+        404: Task or user not found
+        429: Task is on cooldown (Too Many Requests)
+    """
     logger.info("Task completion attempt")
     
     # Check authentication

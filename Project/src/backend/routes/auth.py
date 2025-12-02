@@ -27,7 +27,29 @@ def get_user_tasks(user):
 
 @auth_bp.route('/signup', methods=['POST'])
 def signup():
-    """Create a new user account"""
+    """
+    Create a new user account.
+    
+    This endpoint handles user registration:
+    1. Validates username and password using Pydantic schemas
+    2. Checks if username is already taken
+    3. Creates new user with hashed password (using werkzeug.security)
+    4. Auto-logs in the user by creating a session
+    5. Returns user profile with initial XP (0) and level (1)
+    
+    Password Security:
+    - Passwords are hashed using werkzeug's generate_password_hash
+    - Original passwords are never stored in the database
+    - Uses bcrypt algorithm with salt for security
+    
+    Request body:
+        {"username": str, "password": str}
+    
+    Returns:
+        201: User created successfully with session established
+        400: Validation failed (invalid username/password format)
+        409: Username already exists (conflict)
+    """
     logger.info("Signup attempt initiated")
     try:
         # Validate input with Pydantic
@@ -96,7 +118,29 @@ def signup():
 
 @auth_bp.route('/login', methods=['POST'])
 def login():
-    """Authenticate user and create session"""
+    """
+    Authenticate user and create session.
+    
+    This endpoint handles user login:
+    1. Validates credentials using Pydantic schemas
+    2. Looks up user by username
+    3. Verifies password using check_password (compares hash)
+    4. Creates Flask session with user_id and username
+    5. Returns full user profile with current XP, level, and rank
+    
+    Session Management:
+    - Flask sessions are stored server-side (configured in app.py)
+    - Session cookie is sent to client for authentication
+    - Session persists across requests until logout or expiry
+    
+    Request body:
+        {"username": str, "password": str}
+    
+    Returns:
+        200: Login successful with session established
+        400: Validation failed
+        401: Invalid credentials (wrong username or password)
+    """
     logger.info("Login attempt initiated")
     try:
         data = UserLogin(**request.get_json())
@@ -148,16 +192,37 @@ def login():
 
 @auth_bp.route('/logout', methods=['POST'])
 def logout():
-    """Clear user session"""
+    """
+    Clear user session and log out.
+    
+    This endpoint destroys the user's session, effectively logging them out.
+    After logout, the user will need to login again to access protected endpoints.
+    
+    Returns:
+        200: Logout successful
+    """
     user_id = session.get('user_id')
     username = session.get('username')
-    session.clear()
+    session.clear()  # Remove all session data
     logger.info(f"User '{username}' (ID: {user_id}) logged out")
     return jsonify({"message": "Logout successful"}), 200
 
 @auth_bp.route('/me', methods=['GET'])
 def get_me():
-    """Get current authenticated user info"""
+    """
+    Get current authenticated user info.
+    
+    This endpoint returns the profile of the currently logged-in user.
+    Used by the frontend to:
+    - Display user profile information
+    - Show current XP, level, and rank
+    - Verify authentication status
+    
+    Returns:
+        200: User profile data
+        401: Not authenticated (no session)
+        404: User not found (session exists but user deleted)
+    """
     if 'user_id' not in session:
         return jsonify({"error": "Unauthorized"}), 401
     
